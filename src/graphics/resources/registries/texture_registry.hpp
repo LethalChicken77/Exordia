@@ -10,10 +10,10 @@ class TextureRegistry : public GraphicsRegistry<TextureResource, TextureHandle>
 {
 public:
     void Init();
-    TextureHandle Register(Texture texture);
-    bool Update(Texture texture);
+    TextureHandle Register(TextureData* texture);
+    bool Update(TextureData* texture);
     using GraphicsRegistry<TextureResource, TextureHandle>::Deregister;
-    inline bool Deregister(Texture texture)
+    inline bool Deregister(TextureData* texture)
     {
         if(texture == nullptr) return false;
         return Deregister(texture->graphicsHandle);

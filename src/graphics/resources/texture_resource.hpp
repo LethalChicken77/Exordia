@@ -10,8 +10,8 @@ namespace graphics
 class TextureResource
 {
 public:
-    TextureResource(internal::Device &_device, Texture data);
-    TextureResource(Texture data);
+    TextureResource(internal::Device &_device, TextureData* data);
+    TextureResource(TextureData* data);
 
     /// @brief Get Vulkan descriptor for this image. Does not include a sampler.
     /// @return Vulkan descriptor image info

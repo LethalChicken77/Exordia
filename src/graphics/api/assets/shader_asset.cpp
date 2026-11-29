@@ -62,8 +62,8 @@ void ShaderAsset::Load() {
     tui::table table = tui::toTable(TuiRef::loadString(dataString, "loadString"));
 
     // TODO: Support other fixed function shader setups (separate vert frag, mesh shaders, etc.)
-    std::string meshFragPath = table->getString("meshFragShader");
     std::string vertFragPath = table->getString("vertFragShader");
+    std::string meshFragPath = table->getString("meshFragShader");
     std::string vertPath = table->getString("vertShader");
     std::string meshPath = table->getString("meshShader");
     std::string fragPath = table->getString("fragShader");
@@ -111,9 +111,9 @@ void ShaderAsset::Unload() {
     // unloadFile();
     meshFragCode.reset();
     vertFragCode.reset();
-    vertCode.reset();
-    meshCode.reset();
-    fragCode.reset();
+    vertCode    .reset();
+    meshCode    .reset();
+    fragCode    .reset();
     m_status = core::AssetStatus::Unloaded;
 }
 

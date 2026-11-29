@@ -50,9 +50,9 @@ class Graphics
         inline bool UpdateMesh(core::MeshData &mesh) { return graphicsData->meshRegistry.Update(mesh); }
         inline bool DeregisterMesh(core::MeshData &mesh) { return graphicsData->meshRegistry.Deregister(mesh); }
 
-        inline TextureHandle RegisterTexture(Texture tex) { return graphicsData->textureRegistry.Register(tex); }
-        inline bool UpdateTexture(Texture tex) { return graphicsData->textureRegistry.Update(tex); }
-        inline bool DeregisterTexture(Texture tex) { return graphicsData->textureRegistry.Deregister(tex); }
+        inline TextureHandle RegisterTexture(TextureData* tex) { return graphicsData->textureRegistry.Register(tex); }
+        inline bool UpdateTexture(TextureData* tex) { return graphicsData->textureRegistry.Update(tex); }
+        inline bool DeregisterTexture(TextureData* tex) { return graphicsData->textureRegistry.Deregister(tex); }
         
         void SetCamera(const Camera &camera);
 

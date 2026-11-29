@@ -22,8 +22,9 @@ class TextureData
         TextureData() = default;
         TextureData(uint32_t width, uint32_t height, std::string_view name = "New Texture", TextureConfig props = {});
         TextureData(uint32_t width, uint32_t height, uint32_t depth, std::string_view name = "New Texture", TextureConfig props = {});
-        ~TextureData() = default;
+        ~TextureData();
 
+        void Create();
         
         bool LoadFromFileSTB(const std::string& path); // Use stb_image to load image
         bool LoadFromFileEXR(std::string_view path, TextureDataType dataType = TextureDataType::Invalid, uint32_t channelSize = 4); // Use tinyexr to load image
@@ -89,5 +90,42 @@ class TextureData
         uint32_t height = 0;
         uint32_t depth = 1;
 };
-using Texture = Ref<TextureData>;
+// using Texture = Ref<TextureData>;
+
+class Texture
+{
+public: 
+    Ref<TextureData> texture{};
+
+    Texture(const std::string_view name = "New Texture");
+    Texture(const Ref<TextureData>& _texture) : texture(_texture) {}
+    Texture(Ref<TextureData>&& _texture)      : texture(std::move(_texture)) {}
+    ~Texture();
+
+    Texture& operator=(const Ref<TextureData>& _texture)
+    {
+        texture = _texture;
+        return *this;
+    }
+
+    Texture& operator=(Ref<TextureData>&& _texture)
+    {
+        texture = std::move(_texture);
+        return *this;
+    }
+
+    TextureHandle graphicsHandle() const 
+    { 
+        if(texture == nullptr) return {};
+        return texture->graphicsHandle; 
+    }
+
+    TextureData* operator->() const { return texture.get(); }
+    TextureData* get() const { return texture.get(); }
+    operator bool() const { return texture != nullptr; }
+    operator Ref<TextureData>&() { return texture; }
+    operator const Ref<TextureData>&() const { return texture; }
+    bool operator==(const Ref<const TextureData> other) const { return texture == other; }
+    bool operator==(const Texture& other) const { return texture == other.texture; }
+};
 } // namespace core

@@ -1,5 +1,6 @@
 #include "texture_data.hpp"
 
+#include "modules.hpp"
 #include <format>
 #include "console.hpp"
 #define STB_IMAGE_IMPLEMENTATION
@@ -18,6 +19,16 @@ TextureData::TextureData(uint32_t _width, uint32_t _height, uint32_t _depth, std
     : width(_width), height(_height), depth(_depth), name(_name), properties(props)
 {
     data.resize(width * height * depth * properties.format.PixelSize());
+}
+
+void TextureData::Create()
+{
+    graphicsModule->RegisterTexture(this);
+}
+
+TextureData::~TextureData()
+{
+    graphicsModule->DeregisterTexture(this);
 }
 // uint8_t TextureData::GetByte(uint32_t x, uint32_t y, uint32_t z) const
 // {
@@ -259,5 +270,17 @@ bool TextureData::LoadEXR(std::span<const uint8_t> exrData, TextureDataType data
     FreeEXRHeader(&header);
 
     return true;
+}
+
+
+Texture::Texture(const std::string_view name)
+{
+    // TODO: Construct new texture data
+    if(texture != nullptr)
+        texture->name = name;
+}
+
+Texture::~Texture()
+{
 }
 } // namespace core

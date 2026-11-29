@@ -72,7 +72,7 @@ Image::Image(
 }
 
 Image::Image(
-    Texture textureData,
+    TextureData* textureData,
     const ImageProperties &_properties,
     vk::MemoryPropertyFlags _memoryProperties
 ) : Image(graphicsData->GetBackend().GetDevice(), textureData, _properties, _memoryProperties)
@@ -81,7 +81,7 @@ Image::Image(
 
 Image::Image(
     internal::Device &_device,
-    Texture textureData,
+    TextureData* textureData,
     const ImageProperties &_properties,
     vk::MemoryPropertyFlags _memoryProperties
 ) : device(_device),
@@ -199,7 +199,7 @@ void Image::create()
 }
 
 /// @brief Create image and initialize with data from textureData
-void Image::createInitialized(Texture data)
+void Image::createInitialized(TextureData* data)
 {
     createImage();
     createImageView();
@@ -325,7 +325,7 @@ void Image::generateMipmaps()
     device.EndSingleTimeCommands(cmd);
 }
 
-void Image::SetData(Texture data)
+void Image::SetData(TextureData* data)
 {
     format = data->properties.format;
     VkFormat vkFmt = ImageFormatToVkFormat(format);
@@ -397,7 +397,7 @@ void Image::CopyFromBuffer(const Buffer& buffer, uint32_t width, uint32_t height
     TransitionImageLayout(prevLayout);
 }
 
-void Image::GetData(Texture data) const
+void Image::GetData(TextureData* data) const
 {
     #ifndef DISABLE_VALIDATION
     if(!data)

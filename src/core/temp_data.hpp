@@ -19,6 +19,9 @@ public:
     graphics::MaterialAssetRef skyboxMaterial{};
     graphics::MaterialAssetRef spriteMaterial{};
     graphics::MaterialAssetRef spriteTiledMaterial{};
+    
+    graphics::Sprite testSprite{};
+    graphics::Sprite testSpriteStretch{};
 };
 
 extern std::unique_ptr<GameData> gameData;

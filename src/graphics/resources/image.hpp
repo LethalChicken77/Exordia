@@ -93,13 +93,13 @@ public:
     );
 
     Image(
-        Texture                 textureData,
+        TextureData*            textureData,
         const ImageProperties&  properties = {},
         vk::MemoryPropertyFlags memoryProperties = vk::MemoryPropertyFlagBits::eDeviceLocal
     );
     Image(
         internal::Device&       device,
-        Texture                 textureData,
+        TextureData*            textureData,
         const ImageProperties&  properties = {},
         vk::MemoryPropertyFlags memoryProperties = vk::MemoryPropertyFlagBits::eDeviceLocal
     );
@@ -169,8 +169,8 @@ public:
 
     void CopyFromBuffer(const Buffer& buffer, uint32_t width, uint32_t height, uint32_t layerCount);
 
-    void SetData(Texture data);
-    void GetData(Texture data) const;
+    void SetData(TextureData* data);
+    void GetData(TextureData* data) const;
     inline vk::Image     GetImage()     const noexcept { return image; }
     inline vk::ImageView GetImageView() const noexcept { return imageView; }
     inline vk::ImageSubresourceRange GetSubresourceRange() const noexcept
@@ -221,7 +221,7 @@ private:
     uint32_t depth  = 0;
 
     void create();
-    void createInitialized(Texture data);
+    void createInitialized(TextureData* data);
     void createImage();
     void createImageView();
     void copyDataToImage();

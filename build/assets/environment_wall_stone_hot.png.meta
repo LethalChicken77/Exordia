@@ -1,5 +1,7 @@
 properties = {
-    
+    generateMipmaps = false
+    pixelsPerUnit = 16
+    filterMode = 0
 }
 sprites = {
     wall = {

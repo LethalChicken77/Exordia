@@ -66,7 +66,8 @@ void GraphicsMaterial::UpdateMaterial(Material _base, const GraphicsPipeline &pi
 
     for(const MaterialData::TextureBinding &binding : _base->GetTextureBindings())
     {
-        TextureResource *tex = textureRegistry.Get(binding.handle);
+        if(binding.texture == nullptr) continue;
+        TextureResource *tex = textureRegistry.Get(binding.texture.graphicsHandle());
         if(tex == nullptr)
         {
             Console::warnf("Invalid texture handle for binding {}", binding.binding, "GraphicsMaterial");

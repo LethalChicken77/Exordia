@@ -62,7 +62,7 @@ MaterialData::~MaterialData()
 /// @brief Assign a texture to a material via a texture handle.
 /// @param name Name of the texture.
 /// @param handle Texture handle.
-void Material::SetTexture(const std::string &name, TextureHandle handle)
+void Material::SetTexture(const std::string &name, Texture texture, bool update)
 {
     if(!material) return;
     if(!material->textureIndex.contains(name))
@@ -70,18 +70,14 @@ void Material::SetTexture(const std::string &name, TextureHandle handle)
         Console::errorf("Material has no texture named {}.", name);
         return;
     }
-    if(!handle.IsValid())
+    if(!texture.graphicsHandle().IsValid())
     {
-        Console::error("Cannot assign invalid texture handle to material.");
-        return;
+        Console::warnf("Attempting to assign texture with invalid handle to material {}", material->name);
     }
 
-    material->textureBindings[material->textureIndex.at(name)].handle = handle;
-}
-
-void Material::SetTexture(const std::string &name, Texture texture)
-{ 
-    SetTexture(name, texture->graphicsHandle); 
+    material->textureBindings[material->textureIndex.at(name)].texture = texture;
+    if(update)
+        UpdateValues();
 }
 
 /// @brief Create data buffers and index.
@@ -142,11 +138,11 @@ void MaterialData::UpdateLayout(bool updateVals)
                 if(it != oldTexMap.end())
                 {
                     uint32_t oldIndex = it->second;
-                    textureBindings.emplace_back(TextureBinding(bindingInfo.binding, oldTexBindings[oldIndex].handle));
+                    textureBindings.emplace_back(TextureBinding(bindingInfo.binding, oldTexBindings[oldIndex].texture));
                 }
                 else
                 {
-                    textureBindings.emplace_back(TextureBinding(bindingInfo.binding, TextureHandle()));
+                    textureBindings.emplace_back(TextureBinding(bindingInfo.binding, {}));
                 }
             }
         }

@@ -27,7 +27,7 @@ void parseMaterialValues(tui::table table, const ShaderLayout& layout, Material 
             bool value = false;
             if(TuiHelpers::ReadBool(materialInfoTable, param.name.c_str(), value))
             {
-                material.SetBool(param.name, value);
+                material.SetBool(param.name, value, false);
             }
         }
         else if(param.type.type.IsIntegral()) {
@@ -35,7 +35,7 @@ void parseMaterialValues(tui::table table, const ShaderLayout& layout, Material 
             {
                 int64_t value = 0;
                 if(TuiHelpers::ReadInt(materialInfoTable, param.name.c_str(), value))
-                    material.SetInt(param.name, value);
+                    material.SetInt(param.name, value, false);
             }
             else
             {
@@ -45,21 +45,21 @@ void parseMaterialValues(tui::table table, const ShaderLayout& layout, Material 
                     {
                         glm::ivec2 value;
                         if(TuiHelpers::ReadIVec2(materialInfoTable, param.name.c_str(), value))
-                            material.SetVector(param.name, value);
+                            material.SetVector(param.name, value, false);
                         break;
                     }
                     case 3:
                     {
                         glm::ivec3 value;
                         if(TuiHelpers::ReadIVec3(materialInfoTable, param.name.c_str(), value))
-                            material.SetVector(param.name, value);
+                            material.SetVector(param.name, value, false);
                         break;
                     }
                     case 4:
                     {
                         glm::ivec4 value;
                         if(TuiHelpers::ReadIVec4(materialInfoTable, param.name.c_str(), value))
-                            material.SetVector(param.name, value);
+                            material.SetVector(param.name, value, false);
                         break;
                     }
                 }
@@ -71,7 +71,7 @@ void parseMaterialValues(tui::table table, const ShaderLayout& layout, Material 
             {
                 float value = 0.0f;
                 if(TuiHelpers::ReadFloat(materialInfoTable, param.name.c_str(), value))
-                    material.SetFloat(param.name, value);
+                    material.SetFloat(param.name, value, false);
             }
             else
             {
@@ -81,21 +81,21 @@ void parseMaterialValues(tui::table table, const ShaderLayout& layout, Material 
                     {
                         glm::vec2 value;
                         if(TuiHelpers::ReadVec2(materialInfoTable, param.name.c_str(), value))
-                            material.SetVector(param.name, value);
+                            material.SetVector(param.name, value, false);
                         break;
                     }
                     case 3:
                     {
                         glm::vec3 value;
                         if(TuiHelpers::ReadVec3(materialInfoTable, param.name.c_str(), value))
-                            material.SetVector(param.name, value);
+                            material.SetVector(param.name, value, false);
                         break;
                     }
                     case 4:
                     {
                         glm::vec4 value;
                         if(TuiHelpers::ReadVec4(materialInfoTable, param.name.c_str(), value))
-                            material.SetVector(param.name, value);
+                            material.SetVector(param.name, value, false);
                         break;
                     }
                 }
@@ -121,7 +121,7 @@ void parseMaterialValues(tui::table table, const ShaderLayout& layout, Material 
         if(!texAsset || !texAsset->IsReady())
             continue;
 
-        material.SetTexture(bindingInfo.name, texAsset->Texture()->graphicsHandle);
+        material.SetTexture(bindingInfo.name, texAsset->Texture(), false);
     }
 }
 
@@ -155,8 +155,6 @@ void MaterialAsset::Load() {
 }
 
 void MaterialAsset::Unload() {
-    material.reset();
-    shader.reset();
     unloadFile();
 }
 

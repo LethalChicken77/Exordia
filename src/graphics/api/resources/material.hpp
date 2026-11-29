@@ -25,8 +25,8 @@ class MaterialData
 public:
     struct TextureBinding
     {
-        uint32_t      binding;
-        TextureHandle handle;
+        uint32_t         binding;
+        Texture texture;
     };
 
 public:
@@ -360,12 +360,12 @@ public:
         }
     }
 
-    void SetMat2x2(std::string_view name, glm::mat2x2 val);
-    void SetMat3x3(std::string_view name, glm::mat3x3 val);
-    void SetMat4x4(std::string_view name, glm::mat4x4 val);
+    // TODO: Implement
+    void SetMat2x2(std::string_view name, glm::mat2x2 val, bool update = true);
+    void SetMat3x3(std::string_view name, glm::mat3x3 val, bool update = true);
+    void SetMat4x4(std::string_view name, glm::mat4x4 val, bool update = true);
 
-    void SetTexture(const std::string &name, TextureHandle handle);
-    void SetTexture(const std::string &name, Texture texture);
+    void SetTexture(const std::string &name, Texture texture,      bool update = true);
 
     void UpdateValues();
 

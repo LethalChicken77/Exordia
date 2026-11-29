@@ -10,7 +10,7 @@ class Sprite
 {
 public:
     std::string name;
-    void SetTexture(TextureData* textureData);
+    void SetTexture(Texture textureData);
 
     /// @brief Set the lower left corner of the sprite in pixels
     void SetPosition(int x, int y);
@@ -44,7 +44,7 @@ public:
     void SetBottom(int b);
     void SetBorder(glm::ivec4 border);
 
-    [[nodiscard]] inline TextureHandle GetTexture() const { return texture; };
+    [[nodiscard]] inline Texture GetTexture() const { return texture; };
     [[nodiscard]] inline glm::ivec2 GetTextureSize() const { return textureSize; };
     [[nodiscard]] inline float GetTexturePPU() const { return texturePPU; };
 
@@ -74,7 +74,7 @@ public:
     /// @brief Get size of the sprite based on texture PPU and rect
     [[nodiscard]] glm::vec2 GetSimpleSize() const;
 private:
-    TextureHandle texture;
+    Texture texture;
     glm::ivec2 textureSize{};
     float texturePPU = 100;
     // Definition

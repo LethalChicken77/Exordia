@@ -7,6 +7,7 @@ namespace graphics
 
 void TextureRegistry::Init()
 {
+    entries.reserve(1024);
     Texture debugTexture = std::make_shared<TextureData>();
     debugTexture->LoadFromFileSTB("./internal/debug/missing_texture.png");
     debugTexture->properties.magFilter = TextureFilterMode::Nearest;
@@ -15,7 +16,7 @@ void TextureRegistry::Init()
     {
         throw std::runtime_error("Failed to load error texture!");
     }
-    Register(debugTexture);
+    Register(debugTexture.get());
 
     debugTextureHandle = debugTexture->graphicsHandle;
 }
@@ -23,7 +24,7 @@ void TextureRegistry::Init()
 /// @brief Create graphics mesh data for a given mesh
 /// @param texture 
 /// @return Handle for new mesh, invalid on failure
-TextureHandle TextureRegistry::Register(Texture texture)
+TextureHandle TextureRegistry::Register(TextureData* texture) 
 {
     if(IsValid(texture->graphicsHandle)) return texture->graphicsHandle; // Mesh is already registered
 
@@ -58,7 +59,7 @@ TextureHandle TextureRegistry::Register(Texture texture)
 /// @brief Update the graphics mesh corresponding to an already registered mesh
 /// @param texture 
 /// @return True on success, false on failure
-bool TextureRegistry::Update(Texture texture)
+bool TextureRegistry::Update(TextureData* texture)
 {
     TextureHandle &handle = texture->graphicsHandle;
     if(!handle.IsValid()) return false;

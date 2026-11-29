@@ -1,13 +1,15 @@
 #include "console.hpp"
 #include "graphics/api/texture_properties.hpp"
-#include "modules.hpp"
 #include "texture_asset.hpp"
 #include "file_util.hpp"
 #include "graphics/resources/layouts/var_layout.hpp"
 #include "asset.hpp"
 #include "core/asset_manager.hpp"
+#include <filesystem>
 #include <memory>
 #include "TuiScript.h"
+#include "TuiTable.h"
+#include "TuiTypes.h"
 #include "tui_helpers.hpp"
 
 
@@ -36,6 +38,12 @@ void parseProperties(tui::table table, TextureConfig& config)
     TuiHelpers::ReadEnum(table, "wrapV", config.wrapV, TextureWrapMode::Repeat, TextureWrapMode::MirrorClampToEdge);
     TuiHelpers::ReadEnum(table, "wrapW", config.wrapW, TextureWrapMode::Repeat, TextureWrapMode::MirrorClampToEdge);
 
+    TextureFilterMode combinedFilter{};
+    if(TuiHelpers::ReadEnum(table, "filterMode", combinedFilter, TextureFilterMode::Nearest, TextureFilterMode::Cubic))
+    {
+        config.magFilter = combinedFilter;
+        config.minFilter = combinedFilter;
+    }
     TuiHelpers::ReadEnum(table, "magFilter", config.magFilter, TextureFilterMode::Nearest, TextureFilterMode::Cubic);
     TuiHelpers::ReadEnum(table, "minFilter", config.minFilter, TextureFilterMode::Nearest, TextureFilterMode::Cubic);
     TuiHelpers::ReadEnum(table, "mipmapMode", config.mipmapMode, MipmapMode::None, MipmapMode::Linear);
@@ -58,6 +66,41 @@ void parseProperties(tui::table table, TextureConfig& config)
     TuiHelpers::ReadBool(table, "readWrite", config.readWrite);
 
     TuiHelpers::ReadFloat(table, "pixelsPerUnit", config.pixelsPerUnit);
+}
+
+
+void parseSprites(tui::table table, std::vector<Sprite>& sprites, Texture texture)
+{
+    table = table->getTable("sprites");
+    if(!table)
+        return;
+    sprites.reserve(table->objectsByStringKey.size());
+    for(const std::pair<std::string, tui::ref>& entry : table->objectsByStringKey)
+    {
+        tui::table entryTable = tui::toTable(entry.second);
+        if(!entryTable)
+            continue;
+        Sprite s{};
+        s.name = entry.first;
+        s.SetTexture(texture);
+
+        glm::vec2 pos;
+        if(TuiHelpers::ReadVec2(entryTable, "pos", pos))
+            s.SetPosition(pos);
+        glm::vec2 size;
+        if(TuiHelpers::ReadVec2(entryTable, "size", size))
+            s.SetSize(size);
+        glm::vec4 border;
+        if(TuiHelpers::ReadVec4(entryTable, "border", border))
+            s.SetBorder(border);
+        glm::vec2 pivot;
+        if(TuiHelpers::ReadVec2(entryTable, "pivot", pivot))
+            s.SetPivot(pivot);
+
+        Console::logf("\tLoaded sprite {}", entry.first, "TextureAsset");
+        sprites.push_back(s);
+    }
+    sprites.shrink_to_fit();
 }
 
 void TextureAsset::Load() {
@@ -89,18 +132,21 @@ void TextureAsset::Load() {
         tui::table table = tui::toTable(TuiRef::loadString(dataString, "loadString"));
         // Load texture properties
         if(table)
+        {
             parseProperties(table, texture->properties);
+            parseSprites(table, sprites, texture);
+        }
     }
 
-    graphicsModule->RegisterTexture(texture);
+    texture->Create();
+    texture->name = std::filesystem::path(Path()).stem().string();
     
     m_status = core::AssetStatus::Ready;
     unloadFile();
 }
 
 void TextureAsset::Unload() {
-    graphicsModule->DeregisterTexture(texture);
-    texture.reset();
+    // TODO: Unload texture data if not RW enabled
     unloadFile();
 }
 

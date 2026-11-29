@@ -5,39 +5,23 @@
 namespace graphics
 {
 
-void Sprite::SetTexture(TextureData* textureData)
+void Sprite::SetTexture(Texture _texture)
 {
-    TextureHandle handle = textureData->graphicsHandle;
-    if(!handle.IsValid())
-    {
-        Console::errorf("Attempt to set invalid texture handle on sprite {}", name, "Sprite");
-        return;
-    }
-    texture = handle;
-    TextureResource* textureP = graphicsData->textureRegistry.Get(texture);
-    textureSize = textureData->GetDimensions();
-    texturePPU = textureData->properties.pixelsPerUnit;
-    Validate();
+    texture = _texture;
+    textureSize = texture->GetDimensions();
+    texturePPU = texture->properties.pixelsPerUnit;
 }
 
 void Sprite::SetPosition(int x, int y)
 {
-    graphics::TextureResource* tex = graphicsData->textureRegistry.Get(texture);
-    if(tex == nullptr)
-    {
-        Console::errorf("Sprite {} has invalid texture handle", name, "Sprite");
-        return;
-    }
     pos.x = x;
     pos.y = y;
-    Validate();
 }
 
 void Sprite::SetSize(int w, int h)
 {
     size.x = w;
     size.y = h;
-    Validate();
 }
 
 void Sprite::SetLeft(int l) 

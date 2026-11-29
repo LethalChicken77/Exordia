@@ -12,6 +12,7 @@
 #include "utils/random.hpp"
 #include "core/scene.hpp"
 #include "temp_data.hpp"
+#include "graphics/api.hpp"
 
 namespace core
 {
@@ -42,8 +43,6 @@ private:
 
     static void windowRefreshCallback(GLFWwindow *window);
 
-    graphics::Sprite testSprite;
-    graphics::Sprite testSpriteStretch;
 
     std::unique_ptr<Scene> scene;
 

@@ -23,7 +23,7 @@ vk::ComponentSwizzle GetSwizzle(SwizzleChannel channel, SwizzleChannel swizzle) 
     return vk::ComponentSwizzle::eIdentity;
 }
 
-ImageProperties GetImageProperties(Texture texture)
+ImageProperties GetImageProperties(TextureData* texture)
 {
     const TextureConfig& config = texture->properties;
     ImageProperties props{};
@@ -78,15 +78,15 @@ ImageProperties GetImageProperties(Texture texture)
     return props;
 }
 
-TextureResource::TextureResource(internal::Device &_device, Texture texture)
+TextureResource::TextureResource(internal::Device &_device, TextureData* texture)
     : device(_device),
     image(device, texture, GetImageProperties(texture)),
     sampler(device, texture->properties)
 {
-    Console::debugf("Created texture: {}", texture->name);
+    Console::debugf("Created texture: {}", texture->name, "TextureResource");
 }
 
-TextureResource::TextureResource(Texture texture)
+TextureResource::TextureResource(TextureData* texture)
     : TextureResource(graphicsData->GetBackend().GetDevice(), texture)
 {
 

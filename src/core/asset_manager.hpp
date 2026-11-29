@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "asset.hpp"
+#include "asset_bundle.hpp"
 #include "string_hash.hpp"
 
 namespace core
@@ -17,7 +18,7 @@ public:
     
     /// @brief Load an asset and register it in the table
     template<std::derived_from<Asset> T>
-    static Ref<T> LoadAsset(std::string_view path, bool reload = false)
+    static Ref<T> LoadAsset(std::string_view path, bool reload = false, bool keepLoaded = false)
     {
         Ref<T> asset = GetAsset<T>(path);
         if(asset != nullptr) // Asset already registered
@@ -38,6 +39,8 @@ public:
         asset->Load();
 
         assetTable.try_emplace(std::string(path), asset);
+        if(keepLoaded)
+            persistent.assets.push_back(asset);
 
         return asset;
     }
@@ -71,10 +74,17 @@ public:
 
         return tableLookup->second.lock();
     }
+
+    inline static void Cleanup()
+    {
+        assetTable.clear();
+    }
 private:
     inline static std::unordered_map<std::string, WRef<Asset>, StringHash, std::equal_to<>> assetTable{};
     static bool fileCheck(std::filesystem::path path);
     static void printLoading(std::string_view typeName, std::string_view path);
+
+    inline static AssetBundle persistent{"Persistent"};
 };
 
 } // namespace core

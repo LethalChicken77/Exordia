@@ -7,6 +7,7 @@
 #include "asset.hpp"
 #include "asset_manager.hpp"
 #include "graphics/api/assets/material_asset.hpp"
+#include "graphics/api/assets/texture_asset.hpp"
 #include "graphics/api/resources/material.hpp"
 #include "modules.hpp"
 #include "core/input.hpp"
@@ -78,30 +79,11 @@ void Engine::init() {
     gameData->spriteTiledMaterial = AssetManager::LoadAsset<MaterialAsset>("assets/sprite_tiled.material");
     gameData->groundMaterial = AssetManager::LoadAsset<MaterialAsset>("assets/ground.material");
 
-    Ref<TextureAsset> textureTest = AssetManager::LoadAsset<TextureAsset>("assets/textures/rocky_terrain_02/rocky_terrain_02_diff_512.jpg");
-    Ref<TextureAsset> textureTest2 = AssetManager::LoadAsset<TextureAsset>("assets/textures/rocky_terrain_02/rocky_terrain_02_rough_512.png");
-    // spriteShader->properties.depthTest = CompareOp::Always;
-    // spriteShader->properties.drawMode = DrawMode::Wireframe;
-    // Shader* pbr = shaderPool.New(pbrShader, pbrShader);
+    Ref<TextureAsset> tiledSpriteTex = AssetManager::LoadAsset<TextureAsset>("assets/environment_wall_stone_hot.png");
+    Ref<TextureAsset> spriteTex = AssetManager::LoadAsset<TextureAsset>("assets/upgrades_inventory.png");
 
-    // testSprite.SetTexture(texSpriteP);
-    // testSprite.SetPosition({6, 96});
-    // testSprite.SetSize({20,32});
-    // testSprite.name = "upgrade_rupture_core";
-    // testSpriteStretch.SetTexture(texSpriteTileP);
-    // testSpriteStretch.SetPosition({0,0});
-    // testSpriteStretch.SetSize(texSpriteTileP->GetDimensions());
-    // testSpriteStretch.SetLeft(8);
-    // testSpriteStretch.SetRight(8);
-    // testSpriteStretch.SetTop(8);
-    // testSpriteStretch.SetBottom(8);
-    // testSpriteStretch.name = "environment_wall_stone";
-
-
-    // spriteMat->SetTexture("mainTex", thSprite);
-    // spriteMatStretch->SetTexture("mainTex", thSpriteTile);
-
-    // gameData->skyboxMaterial = skyboxMat;
+    gameData->testSpriteStretch = *tiledSpriteTex->GetSprite("wall");
+    gameData->testSprite = *spriteTex->GetSprite("rupture_core");
 
     graphicsModule->GraphicsInitImgui();
     // ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
@@ -307,8 +289,15 @@ void Engine::run()
         Transform skyboxTransform{};
         skyboxTransform.setPosition(cameraTransform.getPosition());
         graphicsModule->DrawMesh(gameData->skyboxMesh, gameData->skyboxMaterial->GetMaterial(), skyboxTransform.getTransform(), -1); // Draw skybox
-        // graphicsModule->DrawSprite({testSpriteStretch, {29,29}, SpriteDrawMode::Tile}, *gameData->materials.Get(5), glm::identity<glm::mat4>(), -1);
-        // graphicsModule->DrawSprite(testSprite, *gameData->materials.Get(4), glm::identity<glm::mat4>(), -1);
+        graphicsModule->DrawSprite(
+            {gameData->testSpriteStretch, {29,29}, SpriteDrawMode::Tile}, 
+            gameData->spriteTiledMaterial->GetMaterial(), 
+            glm::identity<glm::mat4>(), 
+            -1);
+        graphicsModule->DrawSprite(gameData->testSprite, 
+            gameData->spriteMaterial->GetMaterial(), 
+            glm::identity<glm::mat4>(), 
+            -1);
         scene->drawScene();
         // Render here
         camera.setAspectRatio(graphicsModule->GetAspectRatio());

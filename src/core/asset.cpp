@@ -46,6 +46,8 @@ void Asset::unloadFile()
 {
     m_fileData.clear();
     m_fileData.shrink_to_fit(); 
+    m_metaData.clear();
+    m_metaData.shrink_to_fit();
     m_fileLoaded = false;
 }
 
