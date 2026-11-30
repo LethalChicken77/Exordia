@@ -38,7 +38,7 @@
 
 using namespace graphics;
 
-namespace core
+namespace exo
 {
 
 // struct ObjectUbo
@@ -130,36 +130,36 @@ void Engine::update(double deltaTime)
     forward *= glm::sign(cameraTransform.up().y);
     glm::vec3 right = cameraTransform.right();
     float movementSpeed = 10.f;
-    if(core::Input::getKey(GLFW_KEY_LEFT_CONTROL))
+    if(exo::Input::getKey(GLFW_KEY_LEFT_CONTROL))
     {
         movementSpeed *= 10.f;
     }
-    if(core::Input::getKey(GLFW_KEY_A))
+    if(exo::Input::getKey(GLFW_KEY_A))
     {
         cameraTransform.addPosition(-movementSpeed * (float)deltaTime * right);
     }
-    if(core::Input::getKey(GLFW_KEY_D))
+    if(exo::Input::getKey(GLFW_KEY_D))
     {
         cameraTransform.addPosition(movementSpeed * (float)deltaTime * right);
     }
-    if(core::Input::getKey(GLFW_KEY_W))
+    if(exo::Input::getKey(GLFW_KEY_W))
     {
         cameraTransform.addPosition(movementSpeed * (float)deltaTime * forward);
     }
-    if(core::Input::getKey(GLFW_KEY_S))
+    if(exo::Input::getKey(GLFW_KEY_S))
     {
         cameraTransform.addPosition(-movementSpeed * (float)deltaTime * forward);
     }
-    if(core::Input::getKey(GLFW_KEY_SPACE))
+    if(exo::Input::getKey(GLFW_KEY_SPACE))
     {
         cameraTransform.addPosition(glm::vec3(0, movementSpeed * deltaTime, 0));
     }
-    if(core::Input::getKey(GLFW_KEY_LEFT_SHIFT))
+    if(exo::Input::getKey(GLFW_KEY_LEFT_SHIFT))
     {
         cameraTransform.addPosition(glm::vec3(0, -movementSpeed * deltaTime, 0));
     }
 
-    if(core::Input::getKeyDown(GLFW_KEY_R))
+    if(exo::Input::getKeyDown(GLFW_KEY_R))
     {
         // TODO: Make a better system for this
         gameData->yellowMaterial->GetShader()->Reload();
@@ -167,19 +167,19 @@ void Engine::update(double deltaTime)
         gameData->spriteMaterial->GetShader()->Reload();
     }
 
-    if(core::Input::getKeyDown(GLFW_KEY_F10))
+    if(exo::Input::getKeyDown(GLFW_KEY_F10))
     {
         graphicsModule->GetWindow()->ToggleFullscreenBorderless();
     }
-    if(core::Input::getKeyDown(GLFW_KEY_F11))
+    if(exo::Input::getKeyDown(GLFW_KEY_F11))
     {
         graphicsModule->GetWindow()->ToggleFullscreen();
     }
 
     // TODO: Reimplement object selection
-    // if(core::Input::getButtonDown(GLFW_MOUSE_BUTTON_LEFT) && !core::Input::getButton(GLFW_MOUSE_BUTTON_RIGHT))
+    // if(exo::Input::getButtonDown(GLFW_MOUSE_BUTTON_LEFT) && !exo::Input::getButton(GLFW_MOUSE_BUTTON_RIGHT))
     // {
-    //     glm::vec2 mousePos = core::Input::getMousePosition();
+    //     glm::vec2 mousePos = exo::Input::getMousePosition();
     //     int mouseXPos = mousePos.x;
     //     int mouseYPos = mousePos.y;
     //     Console::debug(std::to_string(mouseXPos) + " " + std::to_string(mouseYPos));
@@ -187,19 +187,19 @@ void Engine::update(double deltaTime)
     //     scene->selectedObject = graphicsModule->getClickedObjID(mouseXPos, mouseYPos);
     // }
 
-    if(core::Input::getButtonDown(GLFW_MOUSE_BUTTON_RIGHT))
+    if(exo::Input::getButtonDown(GLFW_MOUSE_BUTTON_RIGHT))
     {
         glfwSetInputMode(graphicsModule->GetGLFWWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     }
-    if(core::Input::getButton(GLFW_MOUSE_BUTTON_RIGHT))
+    if(exo::Input::getButton(GLFW_MOUSE_BUTTON_RIGHT))
     {
-        // std::cout << "Mouse position: " << core::Input::getMousePosition().x << ", " << core::Input::getMousePosition().y << std::endl;
-        glm::vec2 mouseDelta = -core::Input::getMouseDelta();
+        // std::cout << "Mouse position: " << exo::Input::getMousePosition().x << ", " << exo::Input::getMousePosition().y << std::endl;
+        glm::vec2 mouseDelta = -exo::Input::getMouseDelta();
         mouseDelta = glm::pow(glm::abs(mouseDelta), glm::vec2(1.1f)) * glm::vec2(glm::sign(mouseDelta.x), glm::sign(mouseDelta.y));
         cameraTransform.rotateYaw(-mouseDelta.x * 0.016f * 0.1f, false);
         cameraTransform.rotatePitch(-mouseDelta.y * 0.016f * 0.1f, true);
     }
-    if(core::Input::getButtonUp(GLFW_MOUSE_BUTTON_RIGHT))
+    if(exo::Input::getButtonUp(GLFW_MOUSE_BUTTON_RIGHT))
     {
         glfwSetInputMode(graphicsModule->GetGLFWWindow(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
     }
@@ -274,7 +274,7 @@ void Engine::run()
         // Input
         Input::processInput(graphicsModule->GetGLFWWindow());
         
-        if(core::Input::getKeyDown(GLFW_KEY_ESCAPE))
+        if(exo::Input::getKeyDown(GLFW_KEY_ESCAPE))
         {
             break;
         }
@@ -334,4 +334,4 @@ void Engine::drawPerformancePanel(float deltaTime, float smoothedDeltaTime)
     ImGui::End();
 }
 
-} // namespace core
+} // namespace exo

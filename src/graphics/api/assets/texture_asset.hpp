@@ -5,7 +5,7 @@
 
 namespace graphics
 {
-class TextureAsset : public core::Asset
+class TextureAsset : public exo::Asset
 {
 public:
     static constexpr const std::string_view assetTypeName = "Texture Asset";
@@ -20,7 +20,7 @@ private:
     Ref<TextureData> texture{};
     std::vector<Sprite> sprites{};
 
-    friend class core::AssetManager;
+    friend class exo::AssetManager;
 };
 using TextureAssetRef = Ref<TextureAsset>;
 

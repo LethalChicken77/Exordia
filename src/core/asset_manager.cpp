@@ -3,13 +3,13 @@
 #include "file_util.hpp"
 #include "console.hpp"
 
-namespace core
+namespace exo
 {
 bool AssetManager::fileCheck(std::filesystem::path path)
 {
     if(!FileUtil::FileExists(path))
     {
-        Console::error("File not found: " + path.string(), "Asset Manager");
+        Console::error("File not found: " + path.generic_string(), "Asset Manager");
         return false;
     }
     return true;
@@ -17,6 +17,7 @@ bool AssetManager::fileCheck(std::filesystem::path path)
 
 void AssetManager::printLoading(std::string_view typeName, std::string_view path)
 {
-    Console::logf("Loading {} {}", typeName, path);
+    std::filesystem::path p = path;
+    Console::logf("Loading {} {}", typeName, p.lexically_normal().generic_string());
 }
-} // namespace core
+} // namespace exo

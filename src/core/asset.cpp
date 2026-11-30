@@ -2,7 +2,7 @@
 #include "file_util.hpp"
 #include "console.hpp"
 
-namespace core
+namespace exo
 {
 Asset::~Asset()
 {
@@ -62,4 +62,4 @@ void Asset::invalidate(std::string_view message)
     Console::error(message, assetTypeName);
 }
 
-} // namespace core
+} // namespace exo

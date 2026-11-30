@@ -196,6 +196,7 @@ void Image::create()
     createImageView();
     TransitionImageLayout(vk::ImageLayout::eUndefined, defaultLayout);
     generateMipmaps();
+    setName();
 }
 
 /// @brief Create image and initialize with data from textureData
@@ -207,6 +208,7 @@ void Image::createInitialized(TextureData* data)
     SetData(data);
     TransitionImageLayout(vk::ImageLayout::eTransferDstOptimal, defaultLayout);
     generateMipmaps();
+    setName();
 }
 
 size_t getFormatSize(VkFormat format)
@@ -327,6 +329,8 @@ void Image::generateMipmaps()
 
 void Image::SetData(TextureData* data)
 {
+    imageName = data->name + "_Image";
+    imageViewName = data->name + "_ImageView";
     format = data->properties.format;
     VkFormat vkFmt = ImageFormatToVkFormat(format);
     if(vkFmt == VK_FORMAT_UNDEFINED)
@@ -429,6 +433,29 @@ void Image::GetData(TextureData* data) const
     
     stagingBuffer.ReadData((void *)data->GetDataConst().data());
 }
+
+#if DEBUG
+void Image::setName()
+{
+    vk::DebugUtilsObjectNameInfoEXT nameInfo{};
+    if(!imageName.empty())
+    {
+        nameInfo.objectType = vk::ObjectType::eImage;
+        nameInfo.objectHandle = reinterpret_cast<uint64_t>((VkImage)image);
+        nameInfo.pObjectName = imageName.c_str();
+    
+        vk::Result result = device.Get().setDebugUtilsObjectNameEXT(&nameInfo);
+    }
+    if(!imageViewName.empty())
+    {
+        nameInfo.objectType = vk::ObjectType::eImageView;
+        nameInfo.objectHandle = reinterpret_cast<uint64_t>((VkImageView)imageView);
+        nameInfo.pObjectName = imageViewName.c_str();
+
+        vk::Result result = device.Get().setDebugUtilsObjectNameEXT(&nameInfo);
+    }
+}
+#endif
 
 /// @brief Change the layout of the image
 /// @param newLayout New layout to transition to

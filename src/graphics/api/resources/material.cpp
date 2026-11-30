@@ -408,4 +408,4 @@ void Material::UpdateValues()
     graphicsModule->RegisterMaterial(material);
 }
 
-} // namespace core
+} // namespace exo

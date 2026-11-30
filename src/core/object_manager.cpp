@@ -1,6 +1,6 @@
 #include "object_manager.hpp"
 
-namespace core
+namespace exo
 {
 id_t ObjectManager::currentID = 0;
 std::unordered_map<id_t, Object*> ObjectManager::objectIDDictionary{};
@@ -23,4 +23,4 @@ void ObjectManager::Destroy()
     ObjectManager::objectIDDictionary.clear();
     ObjectManager::objectList.clear();
 }
-} // namespace core
+} // namespace exo

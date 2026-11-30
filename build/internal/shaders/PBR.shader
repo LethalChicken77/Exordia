@@ -1,1 +1,1 @@
-vertFragShader = "internal/shaders/PBR.slang"
+vertFragShader = "${INTERNAL}/shaders/PBR.slang"

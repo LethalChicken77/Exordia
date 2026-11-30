@@ -10,6 +10,8 @@ namespace graphics
 class TextureResource
 {
 public:
+    std::string name{};
+
     TextureResource(internal::Device &_device, TextureData* data);
     TextureResource(TextureData* data);
 

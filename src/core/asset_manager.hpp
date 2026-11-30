@@ -7,9 +7,11 @@
 #include "asset.hpp"
 #include "asset_bundle.hpp"
 #include "string_hash.hpp"
+#include "app_info.hpp"
 
-namespace core
+namespace exo
 {
+const std::string_view InternalPathSentinel = "${INTERNAL}/";
 
 class AssetManager
 {
@@ -18,11 +20,21 @@ public:
     
     /// @brief Load an asset and register it in the table
     template<std::derived_from<Asset> T>
-    static Ref<T> LoadAsset(std::string_view path, bool reload = false, bool keepLoaded = false)
+    static Ref<T> LoadAsset(std::string_view pathString, bool reload = false, bool keepLoaded = false)
     {
+        std::string effectivePath{pathString};
+        std::filesystem::path path = effectivePath;
+        if(pathString.starts_with(InternalPathSentinel)) {
+            path = Application::InternalDataPath / pathString.substr(InternalPathSentinel.length());
+            printLoading(": ", path.string());
+        }
+        else {
+            path = Application::ProjectRoot / effectivePath;
+        }
+
         Ref<T> asset = GetAsset<T>(path);
-        if(asset != nullptr) // Asset already registered
-        {
+        // Asset already registered
+        if(asset != nullptr) {
             if(reload)
             {
                 asset->Reload();
@@ -33,12 +45,12 @@ public:
         if(!fileCheck(path))
             return nullptr;
 
-        printLoading(T::assetTypeName, path);
+        printLoading(T::assetTypeName, path.string());
         asset = std::make_shared<T>();
-        asset->SetPath(path);
+        asset->SetPath(path.string());
         asset->Load();
 
-        assetTable.try_emplace(std::string(path), asset);
+        assetTable.try_emplace(path.string(), asset);
         if(keepLoaded)
             persistent.assets.push_back(asset);
 
@@ -47,9 +59,9 @@ public:
 
     /// @brief Retrieve an asset that already exists
     template<std::derived_from<Asset> T>
-    static Ref<T> GetAsset(std::string_view path)
+    static Ref<T> GetAsset(std::filesystem::path path)
     {
-        auto tableLookup = assetTable.find(path);
+        auto tableLookup = assetTable.find(path.string());
         if(tableLookup == assetTable.end())
         {
             return nullptr;
@@ -64,9 +76,9 @@ public:
         return std::dynamic_pointer_cast<T>(asset);
     }
 
-    static Ref<Asset> GetAsset(std::string_view path)
+    static Ref<Asset> GetAsset(std::filesystem::path path)
     {
-        auto tableLookup = assetTable.find(std::string(path));
+        auto tableLookup = assetTable.find(path.string());
         if(tableLookup == assetTable.end())
         {
             return nullptr;
@@ -87,4 +99,4 @@ private:
     inline static AssetBundle persistent{"Persistent"};
 };
 
-} // namespace core
+} // namespace exo

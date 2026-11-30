@@ -21,7 +21,7 @@ public:
 
     [[nodiscard]] TextureResource* Get(TextureHandle handle) const;
 private:
-    TextureHandle debugTextureHandle;
+    Texture debugTexture{};
 };
 
 } // namespace graphics

@@ -26,9 +26,15 @@ void TextureData::Create()
     graphicsModule->RegisterTexture(this);
 }
 
-TextureData::~TextureData()
+void TextureData::Free()
 {
     graphicsModule->DeregisterTexture(this);
+}
+
+TextureData::~TextureData()
+{
+    if(freeOnDestroy)
+        Free();
 }
 // uint8_t TextureData::GetByte(uint32_t x, uint32_t y, uint32_t z) const
 // {
@@ -283,4 +289,4 @@ Texture::Texture(const std::string_view name)
 Texture::~Texture()
 {
 }
-} // namespace core
+} // namespace exo

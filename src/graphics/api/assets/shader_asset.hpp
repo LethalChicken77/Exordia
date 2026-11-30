@@ -12,7 +12,7 @@
 namespace graphics
 {
 
-class ShaderCodeAsset : public core::Asset
+class ShaderCodeAsset : public exo::Asset
 {
 public:
     static constexpr const std::string_view assetTypeName = "Shader Code";
@@ -22,11 +22,11 @@ public:
 
 private:
 
-    friend class core::AssetManager;
+    friend class exo::AssetManager;
 };
 using ShaderCode = Ref<ShaderCodeAsset>;
 
-class ShaderAsset : public core::Asset
+class ShaderAsset : public exo::Asset
 {
 public:
     static constexpr const std::string_view assetTypeName = "Shader";
@@ -73,10 +73,10 @@ private:
 
     void compile();
 
-    friend class core::AssetManager;
+    friend class exo::AssetManager;
 };
 
 using Shader = Ref<ShaderAsset>; // IDEA: Wrap ref for helper methods
 using ShaderConst = Ref<const ShaderAsset>;
 
-} // namespace core
+} // namespace exo

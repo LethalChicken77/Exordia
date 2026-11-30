@@ -117,7 +117,7 @@ void parseMaterialValues(tui::table table, const ShaderLayout& layout, Material 
         if(texturePath.empty())
             continue;
 
-        Ref<TextureAsset> texAsset = core::AssetManager::LoadAsset<TextureAsset>(texturePath);
+        Ref<TextureAsset> texAsset = exo::AssetManager::LoadAsset<TextureAsset>(texturePath);
         if(!texAsset || !texAsset->IsReady())
             continue;
 
@@ -126,7 +126,7 @@ void parseMaterialValues(tui::table table, const ShaderLayout& layout, Material 
 }
 
 void MaterialAsset::Load() {
-    m_status = core::AssetStatus::Loading;
+    m_status = exo::AssetStatus::Loading;
     if(!loadFile()) {
         invalidate();
         return;
@@ -136,7 +136,7 @@ void MaterialAsset::Load() {
     tui::table table = tui::toTable(TuiRef::loadString(dataString, "loadString"));
     
     std::string shaderPath = table->getString("shader");
-    shader = core::AssetManager::LoadAsset<ShaderAsset>(shaderPath);
+    shader = exo::AssetManager::LoadAsset<ShaderAsset>(shaderPath);
     if(!shader || !shader->IsValid())
     {
         invalidate("Shader " + shaderPath + " is invalid.");
@@ -149,7 +149,7 @@ void MaterialAsset::Load() {
 
     material.UpdateValues();
 
-    m_status = core::AssetStatus::Ready;
+    m_status = exo::AssetStatus::Ready;
     shader->Unload();
     unloadFile();
 }

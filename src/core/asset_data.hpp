@@ -7,7 +7,7 @@
 #include "utils/smart_reference.hpp"
 // #include "asset_manager.hpp"
 
-namespace core
+namespace exo
 {
     class AssetManagerOld;
     class AssetData : public Object
@@ -38,4 +38,4 @@ namespace core
         friend class AssetManagerOld;
         // AssetData(id_t newID) : Object(newID) {};
     };
-} // namespace core
+} // namespace exo

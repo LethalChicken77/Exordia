@@ -4,7 +4,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/quaternion.hpp>
 
-namespace core
+namespace exo
 {
     
     struct Transform
@@ -69,4 +69,4 @@ namespace core
             glm::mat4 localTransformationMatrix{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
             // glm::mat4 transformationMatrix{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
     };
-} // namespace core
+} // namespace exo

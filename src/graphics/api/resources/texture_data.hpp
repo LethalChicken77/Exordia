@@ -18,13 +18,20 @@ class TextureData
 {
     public:
         std::string name = "";
+        TextureConfig properties{};
+
+        TextureHandle graphicsHandle{};
+        bool freeOnDestroy = true; // Leave true unless you want the texture to outlive the graphics module (???)
 
         TextureData() = default;
         TextureData(uint32_t width, uint32_t height, std::string_view name = "New Texture", TextureConfig props = {});
         TextureData(uint32_t width, uint32_t height, uint32_t depth, std::string_view name = "New Texture", TextureConfig props = {});
         ~TextureData();
 
+        /// @brief Create GPU resources for texture.
         void Create();
+        /// @brief Free GPU resources for texture, if they exist.
+        void Free();
         
         bool LoadFromFileSTB(const std::string& path); // Use stb_image to load image
         bool LoadFromFileEXR(std::string_view path, TextureDataType dataType = TextureDataType::Invalid, uint32_t channelSize = 4); // Use tinyexr to load image
@@ -36,12 +43,12 @@ class TextureData
         inline size_t GetSize() const { return data.size(); }
 
         // TODO: Getters for other types
-        uint8_t GetByte(uint32_t x, uint32_t y, uint32_t z = 0) const;
-        uint16_t GetShort(uint32_t x, uint32_t y, uint32_t z = 0) const;
-        uint32_t GetInt(uint32_t x, uint32_t y, uint32_t z = 0) const;
-        float GetFloat16(uint32_t x, uint32_t y, uint32_t z = 0) const;
-        float GetFloat(uint32_t x, uint32_t y, uint32_t z = 0) const;
-        Color GetColor(uint32_t x, uint32_t y, uint32_t z = 0) const;
+        uint8_t  GetByte(   uint32_t x, uint32_t y, uint32_t z = 0) const;
+        uint16_t GetShort(  uint32_t x, uint32_t y, uint32_t z = 0) const;
+        uint32_t GetInt(    uint32_t x, uint32_t y, uint32_t z = 0) const;
+        float    GetFloat16(uint32_t x, uint32_t y, uint32_t z = 0) const;
+        float    GetFloat(  uint32_t x, uint32_t y, uint32_t z = 0) const;
+        Color    GetColor(  uint32_t x, uint32_t y, uint32_t z = 0) const;
 
         template<class T>
         [[nodiscard]] T Get(uint32_t x, uint32_t y, uint32_t z = 0) const
@@ -63,18 +70,14 @@ class TextureData
             // size_t offset = GetPixelSize() * sizeof(T)
         }
 
-        glm::ivec2 GetDimensions() const { return {width, height}; }
+        glm::ivec2 GetDimensions()  const { return {width, height}; }
         glm::ivec3 GetDimensions3() const { return {width, height, depth}; }
-        inline uint32_t GetWidth() const { return width; }
+        inline uint32_t GetWidth()  const { return width;  }
         inline uint32_t GetHeight() const { return height; }
-        inline uint32_t GetDepth() const { return depth; }
-        inline uint32_t GetComponentSize() const { return properties.format.channelSize; }
-        inline uint32_t GetChannelCount() const { return properties.format.channelCount; }
-        inline uint32_t GetPixelSize() const { return properties.format.PixelSize(); }
-
-        TextureConfig properties{};
-
-        TextureHandle graphicsHandle{};
+        inline uint32_t GetDepth()  const { return depth;  }
+        inline uint32_t GetComponentSize() const { return properties.format.channelSize;  }
+        inline uint32_t GetChannelCount()  const { return properties.format.channelCount; }
+        inline uint32_t GetPixelSize()     const { return properties.format.PixelSize();  }
 
         [[nodiscard]] inline bool IsValid() const
         {
@@ -86,9 +89,9 @@ class TextureData
         // Vector2D<uint8_t> data;
         // std::unique_ptr<Buffer> buffer;
 
-        uint32_t width = 0;
+        uint32_t width  = 0;
         uint32_t height = 0;
-        uint32_t depth = 1;
+        uint32_t depth  = 1;
 };
 // using Texture = Ref<TextureData>;
 
@@ -128,4 +131,4 @@ public:
     bool operator==(const Ref<const TextureData> other) const { return texture == other; }
     bool operator==(const Texture& other) const { return texture == other.texture; }
 };
-} // namespace core
+} // namespace exo

@@ -63,6 +63,9 @@ struct ImageProperties
 class Image
 {
 public:
+    std::string imageName = "Image";
+    std::string imageViewName = "Image View";
+
     Image(
         vk::DeviceSize          width,
         vk::DeviceSize          height,
@@ -225,6 +228,10 @@ private:
     void createImage();
     void createImageView();
     void copyDataToImage();
+
+#if DEBUG
+    void setName();
+#endif
 
     void generateMipmaps();
 

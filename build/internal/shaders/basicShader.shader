@@ -1,4 +1,4 @@
-vertFragShader = "internal/shaders/basicShader.slang"
+vertFragShader = "${INTERNAL}/shaders/basicShader.slang"
 properties = {
     drawMode = 0
 }

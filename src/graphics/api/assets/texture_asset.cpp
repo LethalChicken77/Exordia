@@ -104,7 +104,7 @@ void parseSprites(tui::table table, std::vector<Sprite>& sprites, Texture textur
 }
 
 void TextureAsset::Load() {
-    m_status = core::AssetStatus::Loading;
+    m_status = exo::AssetStatus::Loading;
     if(!loadFile()) {
         invalidate();
         return;
@@ -138,10 +138,10 @@ void TextureAsset::Load() {
         }
     }
 
-    texture->Create();
     texture->name = std::filesystem::path(Path()).stem().string();
+    texture->Create();
     
-    m_status = core::AssetStatus::Ready;
+    m_status = exo::AssetStatus::Ready;
     unloadFile();
 }
 

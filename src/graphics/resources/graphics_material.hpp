@@ -38,8 +38,11 @@ private:
     std::unique_ptr<Buffer> ubo = nullptr; // TODO: Replace with buffer handles to allow for large buffers + bindless
     std::vector<TextureResource*> textures{};
 
-    void updateData(Material base);
     bool empty = true;
+    void updateData(Material base);
+#if DEBUG
+    void setName();
+#endif
 };
 
 } // namespace graphics

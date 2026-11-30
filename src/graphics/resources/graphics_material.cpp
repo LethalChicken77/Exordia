@@ -11,7 +11,7 @@ GraphicsMaterial::GraphicsMaterial(Material _base, const GraphicsPipeline &pipel
     layout(&pipeline.GetDescriptorSetLayout())
 {
     shaderHandle = _base->shader->graphicsHandle;
-    name = _base->name;
+    name = _base->name + " Material";
     UpdateMaterial(_base, pipeline, textureRegistry);
 }
 
@@ -66,7 +66,6 @@ void GraphicsMaterial::UpdateMaterial(Material _base, const GraphicsPipeline &pi
 
     for(const MaterialData::TextureBinding &binding : _base->GetTextureBindings())
     {
-        if(binding.texture == nullptr) continue;
         TextureResource *tex = textureRegistry.Get(binding.texture.graphicsHandle());
         if(tex == nullptr)
         {
@@ -83,10 +82,28 @@ void GraphicsMaterial::UpdateMaterial(Material _base, const GraphicsPipeline &pi
         writer.Build(descriptorSet);
     else
         writer.Overwrite(descriptorSet);
+
+    setName();
 }
 
 void GraphicsMaterial::updateData(Material base)
 {
 }
+
+#if DEBUG
+void GraphicsMaterial::setName()
+{
+    vk::DebugUtilsObjectNameInfoEXT nameInfo{};
+    if(!name.empty())
+    {
+        nameInfo.objectType = vk::ObjectType::eImage;
+        nameInfo.objectHandle = reinterpret_cast<uint64_t>((VkDescriptorSet)descriptorSet);
+        std::string dsetName = name + "_DS";
+        nameInfo.pObjectName = dsetName.c_str();
+    
+        vk::Result result = device.Get().setDebugUtilsObjectNameEXT(&nameInfo);
+    }
+}
+#endif
 
 } // namespace graphics

@@ -7,7 +7,7 @@
 #include "engine_types.hpp"
 #include <imgui.h>
 
-namespace core
+namespace exo
 {
     class AssetData; // Needed to ensure assets are not directly instantiated
     class ObjectManager // TODO: Yeet ObjectManager to the shadow dimension
@@ -46,4 +46,4 @@ namespace core
             // std::unordered_map<std::string, Object*> objectNameDictionary; // Easy accessing via index // TODO: Implement later to account for renaming
             static std::vector<std::unique_ptr<Object>> objectList; // Where objects live in memory
     };
-} // namespace core
+} // namespace exo

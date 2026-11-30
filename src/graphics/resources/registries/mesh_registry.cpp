@@ -6,7 +6,7 @@ namespace graphics
 /// @brief Create graphics mesh data for a given mesh
 /// @param meshData 
 /// @return Handle for new mesh, invalid on failure
-MeshHandle MeshRegistry::Register(core::MeshData &meshData)
+MeshHandle MeshRegistry::Register(exo::MeshData &meshData)
 {
     if(IsValid(meshData.graphicsHandle)) return meshData.graphicsHandle; // Mesh is already registered
 
@@ -35,7 +35,7 @@ MeshHandle MeshRegistry::Register(core::MeshData &meshData)
 /// @brief Update the graphics mesh corresponding to an already registered mesh
 /// @param meshData 
 /// @return True on success, false on failure
-bool MeshRegistry::Update(core::MeshData &meshData)
+bool MeshRegistry::Update(exo::MeshData &meshData)
 {
     MeshHandle &handle = meshData.graphicsHandle;
     if(!handle.IsValid()) return false;

@@ -4,7 +4,7 @@
 
 namespace graphics
 {
-class MaterialAsset : public core::Asset
+class MaterialAsset : public exo::Asset
 {
 public:
     static constexpr const std::string_view assetTypeName = "Material Asset";
@@ -20,7 +20,7 @@ private:
     Shader shader{};
     Material material{};
 
-    friend class core::AssetManager;
+    friend class exo::AssetManager;
 };
 using MaterialAssetRef = Ref<MaterialAsset>;
 

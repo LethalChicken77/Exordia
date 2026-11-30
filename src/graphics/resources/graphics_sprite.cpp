@@ -8,10 +8,10 @@
 #include <cstring>
 #include <cstdint>
 
-using Vertex = core::MeshData::Vertex;
-using VertexNoPos = core::MeshData::VertexNoPos;
-using VertexPos = core::MeshData::VertexPos;
-using Triangle = core::MeshData::Triangle;
+using Vertex = exo::MeshData::Vertex;
+using VertexNoPos = exo::MeshData::VertexNoPos;
+using VertexPos = exo::MeshData::VertexPos;
+using Triangle = exo::MeshData::Triangle;
 
 namespace graphics
 {

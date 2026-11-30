@@ -4,7 +4,7 @@
 #include "pool_allocator.hpp"
 #include "core/resources/mesh.hpp"
 
-namespace core
+namespace exo
 {
 
 class GameData

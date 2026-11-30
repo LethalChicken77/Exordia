@@ -9,7 +9,7 @@
 #include "utils/smart_reference.hpp"
 #include "graphics/api/resources/material.hpp"
 
-namespace core
+namespace exo
 {
     class GameObject_t : public Object
     {
@@ -41,4 +41,4 @@ namespace core
         public:
             using SmartRef<GameObject_t>::SmartRef;
     };
-} // namespace core
+} // namespace exo

@@ -80,6 +80,7 @@ ImageProperties GetImageProperties(TextureData* texture)
 
 TextureResource::TextureResource(internal::Device &_device, TextureData* texture)
     : device(_device),
+    name(texture->name),
     image(device, texture, GetImageProperties(texture)),
     sampler(device, texture->properties)
 {

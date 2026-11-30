@@ -1,1 +1,1 @@
-vertFragShader = "internal/shaders/goochShader.slang"
+vertFragShader = "${INTERNAL}/shaders/goochShader.slang"

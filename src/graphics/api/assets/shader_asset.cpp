@@ -23,7 +23,7 @@ namespace graphics
 
 void ShaderCodeAsset::Load() {
     if(!loadFile()) {
-        m_status = core::AssetStatus::Invalid;
+        m_status = exo::AssetStatus::Invalid;
         return;
     }
     // unloadFile();
@@ -51,9 +51,9 @@ void parseProperties(tui::table table, ShaderProperties& props)
 }
 
 void ShaderAsset::Load() {
-    m_status = core::AssetStatus::Loading;
+    m_status = exo::AssetStatus::Loading;
     if(!loadFile()) {
-        m_status = core::AssetStatus::Invalid;
+        m_status = exo::AssetStatus::Invalid;
         unloadFile();
         return;
     }
@@ -70,7 +70,7 @@ void ShaderAsset::Load() {
     // Combined shaders prioritized, vertex shaders prioritized
     if(!vertFragPath.empty()) {
         setup = Setup::CombinedVertFrag;
-        vertFragCode = core::AssetManager::LoadAsset<ShaderCodeAsset>(vertFragPath, true);
+        vertFragCode = exo::AssetManager::LoadAsset<ShaderCodeAsset>(vertFragPath, true);
     }
     else if(!meshFragPath.empty()) {
         setup = Setup::CombinedMeshFrag;
@@ -80,7 +80,7 @@ void ShaderAsset::Load() {
     }
     else if(!vertPath.empty() && !fragPath.empty()) {
         setup = Setup::SeparateVertFrag;
-        vertFragCode = core::AssetManager::LoadAsset<ShaderCodeAsset>(vertFragPath, true);
+        vertFragCode = exo::AssetManager::LoadAsset<ShaderCodeAsset>(vertFragPath, true);
     }
     else if(!meshPath.empty() && !fragPath.empty()) {
         setup = Setup::SeparateMeshFrag;
@@ -89,20 +89,20 @@ void ShaderAsset::Load() {
         return;
     }
     else {
-        m_status = core::AssetStatus::Invalid;
+        m_status = exo::AssetStatus::Invalid;
         Console::error("Invalid shader setup", "ShaderAsset");
     }
 
     parseProperties(table, properties);
     compile();
-    if(m_status == core::AssetStatus::Invalid)
+    if(m_status == exo::AssetStatus::Invalid)
     {
         unloadFile();
         return;
     }
     
     graphicsModule->UpdateShader(sharedThis<ShaderAsset>());
-    m_status = core::AssetStatus::Ready;
+    m_status = exo::AssetStatus::Ready;
     unloadFile();
 }
 
@@ -114,7 +114,7 @@ void ShaderAsset::Unload() {
     vertCode    .reset();
     meshCode    .reset();
     fragCode    .reset();
-    m_status = core::AssetStatus::Unloaded;
+    m_status = exo::AssetStatus::Unloaded;
 }
 
 void ShaderAsset::compile() {
@@ -155,4 +155,4 @@ void ShaderAsset::compile() {
     // vertexShaderCode->Unload();
 }
 
-}; // namespace core
+}; // namespace exo

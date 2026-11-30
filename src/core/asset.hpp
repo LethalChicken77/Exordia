@@ -6,7 +6,7 @@
 #include <span>
 #include "ref.hpp"
 
-namespace core
+namespace exo
 {
 
 enum class AssetStatus : uint8_t
@@ -114,4 +114,4 @@ private:
     friend class AssetManager;
 };
 
-} // namespace core
+} // namespace exo

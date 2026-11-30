@@ -1,4 +1,4 @@
-vertFragShader = "internal/shaders/skybox.slang"
+vertFragShader = "${INTERNAL}/shaders/skybox.slang"
 properties = {
     depthWrite = 2
 }

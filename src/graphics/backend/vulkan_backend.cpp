@@ -111,7 +111,9 @@ void VulkanBackend::createInstance()
     createInfo.pApplicationInfo = &appInfo;
 
     std::vector<const char*> extensions = getRequiredExtensions();
-    extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+#if DEBUG
+    extensions.push_back(vk::EXTDebugUtilsExtensionName);
+#endif
     createInfo.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
     createInfo.ppEnabledExtensionNames = extensions.data();
 

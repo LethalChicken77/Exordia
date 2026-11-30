@@ -7,10 +7,10 @@
 #include <cstring>
 #include <cstdint>
 
-using Vertex = core::MeshData::Vertex;
-using VertexNoPos = core::MeshData::VertexNoPos;
-using VertexPos = core::MeshData::VertexPos;
-using Triangle = core::MeshData::Triangle;
+using Vertex = exo::MeshData::Vertex;
+using VertexNoPos = exo::MeshData::VertexNoPos;
+using VertexPos = exo::MeshData::VertexPos;
+using Triangle = exo::MeshData::Triangle;
 
 namespace graphics
 {
@@ -20,14 +20,14 @@ namespace graphics
 //     createIndexBuffer(builder.triangles);
 // }
 
-GraphicsMesh::GraphicsMesh(const core::MeshData* mesh) 
+GraphicsMesh::GraphicsMesh(const exo::MeshData* mesh) 
     : m_device(graphicsData->GetBackend().GetDevice()),
     m_meshData(mesh)
 {
     RecreateBuffers();
 }
 
-GraphicsMesh::GraphicsMesh(internal::Device &_device, const core::MeshData* mesh) 
+GraphicsMesh::GraphicsMesh(internal::Device &_device, const exo::MeshData* mesh) 
     : m_device(_device),
     m_meshData(mesh)
 {

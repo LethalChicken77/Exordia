@@ -14,7 +14,7 @@
 #include "temp_data.hpp"
 #include "graphics/api.hpp"
 
-namespace core
+namespace exo
 {
 
 class Engine
@@ -50,4 +50,4 @@ private:
     Transform cameraTransform{};
 };
 
-} // namespace core
+} // namespace exo

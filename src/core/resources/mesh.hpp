@@ -15,7 +15,7 @@
 #include "graphics/api/mesh_config.hpp"
 #include "primitives/color.hpp"
 
-namespace core
+namespace exo
 {
     
     struct MeshImportOptions

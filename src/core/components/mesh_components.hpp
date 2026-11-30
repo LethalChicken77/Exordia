@@ -1,7 +1,7 @@
 #include "core/resources/mesh.hpp"
 #include "engine_types.hpp"
 
-namespace core
+namespace exo
 {
 struct MeshRenderer
 {
@@ -19,4 +19,4 @@ struct MeshCollider
     // Convex hull generation
 };
 
-} // namespace core
+} // namespace exo

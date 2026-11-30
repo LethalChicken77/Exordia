@@ -3,7 +3,7 @@
 #include "asset.hpp"
 #include <string>
 #include <vector>
-namespace core
+namespace exo
 {
 
 /// @brief Structure to keep a set of assets loaded
@@ -16,4 +16,4 @@ struct AssetBundle
     inline AssetBundle(std::string_view _name) { name = _name; }
 };
 
-} // namespace core
+} // namespace exo

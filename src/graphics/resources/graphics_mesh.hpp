@@ -21,8 +21,8 @@ namespace graphics
     {
     public:
 
-        GraphicsMesh(const core::MeshData* meshptr);
-        GraphicsMesh(internal::Device &device, const core::MeshData* meshptr);
+        GraphicsMesh(const exo::MeshData* meshptr);
+        GraphicsMesh(internal::Device &device, const exo::MeshData* meshptr);
         ~GraphicsMesh();
 
         GraphicsMesh(const GraphicsMesh&) = delete;
@@ -36,7 +36,7 @@ namespace graphics
     private:
         internal::Device &m_device;
 
-        const core::MeshData* m_meshData;
+        const exo::MeshData* m_meshData;
         uint32_t m_vertexCount = 0;
         uint32_t m_indexCount = 0;
 

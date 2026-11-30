@@ -1,4 +1,4 @@
-shader = "internal/shaders/sprite.shader"
+shader = "${INTERNAL}/shaders/sprite.shader"
 materialInfo = {
     color = vec3(1,1,1)
     alphaClippingThreshold = 0.5

@@ -125,7 +125,6 @@ namespace graphics
         drawQueue.clear();
         spriteDrawQueue.clear();
         graphicsData.reset();
-        graphicsData.release(); // Ensure it's not freed again on exit
     }
 
     void Graphics::SetCamera(const Camera &camera)
@@ -145,7 +144,7 @@ namespace graphics
         cameraState.infiniteFarPlane = camera.properties.infiniteFarPlane;
     }
 
-    void Graphics::DrawMesh(const core::Mesh& meshData, Ref<MaterialData> material, const std::vector<glm::mat4>& modelMatrices, int instanceID)
+    void Graphics::DrawMesh(const exo::Mesh& meshData, Ref<MaterialData> material, const std::vector<glm::mat4>& modelMatrices, int instanceID)
     {
         if(!material || !graphicsData->materialRegistry.IsValid(material->graphicsHandle))
         {
@@ -164,7 +163,7 @@ namespace graphics
             instanceID));
     }
 
-    void Graphics::DrawMesh(const core::Mesh& meshData, Ref<MaterialData> material, const glm::mat4& modelMatrix, int instanceID)
+    void Graphics::DrawMesh(const exo::Mesh& meshData, Ref<MaterialData> material, const glm::mat4& modelMatrix, int instanceID)
     {
         if(!material || !graphicsData->materialRegistry.IsValid(material->graphicsHandle))
         {

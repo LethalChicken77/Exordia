@@ -1,0 +1,1 @@
+shader = "${INTERNAL}/shaders/skybox.shader"

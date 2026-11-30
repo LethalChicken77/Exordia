@@ -2,7 +2,7 @@
 #include "asset.hpp"
 #include "game_object.hpp"
 
-namespace core
+namespace exo
 {
 // Active scene representation in memory, loaded from SceneAsset
 class Scene
@@ -32,4 +32,4 @@ class Scene
         std::vector<GameObject> gameObjects{};
 };
 
-} // namespace core
+} // namespace exo

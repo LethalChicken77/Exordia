@@ -8,17 +8,17 @@ namespace graphics
 void TextureRegistry::Init()
 {
     entries.reserve(1024);
-    Texture debugTexture = std::make_shared<TextureData>();
+    debugTexture = std::make_shared<TextureData>();
     debugTexture->LoadFromFileSTB("./internal/debug/missing_texture.png");
     debugTexture->properties.magFilter = TextureFilterMode::Nearest;
     debugTexture->properties.minFilter = TextureFilterMode::Nearest;
+    debugTexture->name = "DEBUG";
+    debugTexture->freeOnDestroy = false;
     if(debugTexture->GetSize() == 0)
     {
         throw std::runtime_error("Failed to load error texture!");
     }
     Register(debugTexture.get());
-
-    debugTextureHandle = debugTexture->graphicsHandle;
 }
 
 /// @brief Create graphics mesh data for a given mesh
@@ -76,13 +76,12 @@ bool TextureRegistry::Update(TextureData* texture)
 /// @return Pointer to the resource. nullptr if invalid.
 [[nodiscard]] TextureResource* TextureRegistry::Get(TextureHandle handle) const 
 {
-    if(!IsValid(handle) && handle == debugTextureHandle)
+    if(!IsValid(handle))
     {
-        return nullptr;
-    }
-    else if(!IsValid(handle))
-    {
-        return Get(debugTextureHandle);
+        if(handle == debugTexture->graphicsHandle)
+            return nullptr;
+        else
+            return Get(debugTexture->graphicsHandle);
     }
     return entries[handle.index].value.get();
 };

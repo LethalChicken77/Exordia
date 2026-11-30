@@ -12,7 +12,7 @@
 #include "modules.hpp"
 #include "primitives/color.hpp"
 
-namespace core
+namespace exo
 {
 
 MeshData::~MeshData()
@@ -535,4 +535,4 @@ Mesh Mesh::loadObj(const std::string& filename, const std::string& objectName, M
     return mesh;
 }
 
-} // namespace core
+} // namespace exo

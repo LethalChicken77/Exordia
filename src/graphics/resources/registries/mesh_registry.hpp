@@ -8,10 +8,10 @@ namespace graphics
 class MeshRegistry : public GraphicsRegistry<GraphicsMesh, MeshHandle>
 {
 public:
-    MeshHandle Register(core::MeshData &meshData);
-    bool Update(core::MeshData &meshData);
+    MeshHandle Register(exo::MeshData &meshData);
+    bool Update(exo::MeshData &meshData);
     using GraphicsRegistry<GraphicsMesh, MeshHandle>::Deregister;
-    inline bool Deregister(core::MeshData &meshData)
+    inline bool Deregister(exo::MeshData &meshData)
     {
         return Deregister(meshData.graphicsHandle);
     }

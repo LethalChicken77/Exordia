@@ -1,6 +1,7 @@
 #pragma once
 #include "console.hpp"
 #include "TuiScript.h"
+#include "graphics/api/texture_properties.hpp"
 
 namespace TuiHelpers
 {
@@ -172,4 +173,4 @@ inline bool ReadIVec4(tui::table table, const char* key, glm::ivec4& value)
     return true;
 }
 
-}
+} // namespace TuiHelpers

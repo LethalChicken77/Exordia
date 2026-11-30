@@ -3,7 +3,7 @@
 #include "temp_data.hpp"
 #include "object_manager.hpp"
 
-namespace core
+namespace exo
 {
 void Scene::loadScene()
 {
@@ -115,4 +115,4 @@ void Scene::drawScene()
     }
 
 }
-} // namespace core
+} // namespace exo
