@@ -49,7 +49,7 @@ void Console::logRaw(const string_view message, bool terminalOnly)
 void Console::log(const string_view message, const string_view source, bool terminalOnly)
 {
     ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::Type::Info);
-    cout << ANSIgray << "[INFO]\t" << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
+    cout << ANSIgray << "[I] " << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
 }
@@ -60,7 +60,7 @@ void Console::debug(const string_view message, const string_view source, bool te
     return; // Strip debug messages in release mode
     #endif
     ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::Type::Debug);
-    cout << ANSIgreen << "[DEBUG]\t" << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
+    cout << ANSIgreen << "[D] " << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
 }
@@ -68,7 +68,7 @@ void Console::debug(const string_view message, const string_view source, bool te
 void Console::warn(const string_view message, const string_view source, bool terminalOnly)
 {
     ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::Type::Warning);
-    cout << ANSIyellow << "[WARNING] " << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
+    cout << ANSIyellow << "[W] " << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
 }
@@ -76,7 +76,7 @@ void Console::warn(const string_view message, const string_view source, bool ter
 void Console::error(const string_view message, const string_view source, bool terminalOnly)
 {
     ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::Type::Error);
-    cout << ANSIred << "[ERROR]\t" << ANSIreset << newMessage.message << endl; // Print to standard output
+    cout << ANSIred << "[E] " << ANSIreset << newMessage.message << endl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
 }
@@ -137,22 +137,22 @@ void Console::drawImGui()
             switch(message.type)
             {
                 case ConsoleMessage::Type::Info:
-                    ImGui::TextColored(ImVec4(0.5,0.5,0.5,1), "[INFO]");
+                    ImGui::TextColored(ImVec4(0.5,0.5,0.5,1), "[I]");
                     ImGui::SameLine();
                     break;
 
                 case ConsoleMessage::Type::Debug:
-                    ImGui::TextColored(ImVec4(0,1,0,1), "[DEBUG]");
+                    ImGui::TextColored(ImVec4(0,1,0,1), "[D]");
                     ImGui::SameLine();
                     break;
                 
                 case ConsoleMessage::Type::Warning:
-                    ImGui::TextColored(ImVec4(1,1,0,1), "[WARNING]");
+                    ImGui::TextColored(ImVec4(1,1,0,1), "[W]");
                     ImGui::SameLine();
                     break;
                 
                 case ConsoleMessage::Type::Error:
-                    ImGui::TextColored(ImVec4(1,0,0,1), "[ERROR]");
+                    ImGui::TextColored(ImVec4(1,0,0,1), "[E]");
                     ImGui::SameLine();
                     break;
 
@@ -160,7 +160,7 @@ void Console::drawImGui()
                     break;
             }
             
-            ImGui::Text("%s", message.message.c_str());
+            ImGui::Text(" %s", message.message.c_str());
         }
         
         if (scrollToBottom)

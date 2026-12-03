@@ -17,7 +17,7 @@ void Scene::loadScene()
     // };
 
     Mesh monkeyMesh = Mesh::loadObj("internal/models/monkey_high_res.obj", "Monkey Mesh");
-    Mesh terrainMesh = Mesh::loadObj("internal/models/terrain.obj", "Terrain Mesh");
+    Mesh terrainMesh = Mesh::loadObj("internal/models/terrain - High res.obj", "Terrain Mesh");
     Mesh haloMesh = Mesh::loadObj("internal/models/halo_skybox.obj", "Halo Mesh");
     // terrainMesh.generateTangents();
     Mesh cubeMesh = Mesh::createCube(0.1f, "Cube");

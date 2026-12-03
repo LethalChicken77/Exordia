@@ -16,57 +16,6 @@
 namespace graphics
 {
 
-void parseProperties(tui::table table, TextureConfig& config)
-{
-    table = table->getTable("properties");
-    if(!table)
-        return;
-
-    TuiHelpers::ReadBool(table, "generateMipmaps", config.generateMipmaps);
-
-    tui::table swizTable = table->getTable("swizzle");
-    if(swizTable)
-    {
-        TuiHelpers::ReadEnum(swizTable, "r", config.swizzle.r, SwizzleChannel::Red, SwizzleChannel::One);
-        TuiHelpers::ReadEnum(swizTable, "g", config.swizzle.g, SwizzleChannel::Red, SwizzleChannel::One);
-        TuiHelpers::ReadEnum(swizTable, "b", config.swizzle.b, SwizzleChannel::Red, SwizzleChannel::One);
-        TuiHelpers::ReadEnum(swizTable, "a", config.swizzle.a, SwizzleChannel::Red, SwizzleChannel::One);
-    }
-    TuiHelpers::ReadEnum(table, "shape", config.shape, TextureShape::s1D, TextureShape::ArrayCube);
-
-    TuiHelpers::ReadEnum(table, "wrapU", config.wrapU, TextureWrapMode::Repeat, TextureWrapMode::MirrorClampToEdge);
-    TuiHelpers::ReadEnum(table, "wrapV", config.wrapV, TextureWrapMode::Repeat, TextureWrapMode::MirrorClampToEdge);
-    TuiHelpers::ReadEnum(table, "wrapW", config.wrapW, TextureWrapMode::Repeat, TextureWrapMode::MirrorClampToEdge);
-
-    TextureFilterMode combinedFilter{};
-    if(TuiHelpers::ReadEnum(table, "filterMode", combinedFilter, TextureFilterMode::Nearest, TextureFilterMode::Cubic))
-    {
-        config.magFilter = combinedFilter;
-        config.minFilter = combinedFilter;
-    }
-    TuiHelpers::ReadEnum(table, "magFilter", config.magFilter, TextureFilterMode::Nearest, TextureFilterMode::Cubic);
-    TuiHelpers::ReadEnum(table, "minFilter", config.minFilter, TextureFilterMode::Nearest, TextureFilterMode::Cubic);
-    TuiHelpers::ReadEnum(table, "mipmapMode", config.mipmapMode, MipmapMode::None, MipmapMode::Linear);
-
-    TuiHelpers::ReadFloat(table, "mipLodBias", config.mipLodBias);
-
-    TuiHelpers::ReadEnum(table, "borderColorMode", config.borderColorMode, BorderColorMode::FTransparentBlack, BorderColorMode::ICustom);
-    TuiHelpers::ReadVec4(table, "borderColor", *config.borderColor.Vec4Ptr());
-
-    TuiHelpers::ReadBool(table, "anisotropicFiltering", config.anisotropicFiltering);
-    TuiHelpers::ReadFloat(table, "maxAnisotropy", config.maxAnisotropy);
-
-    TuiHelpers::ReadBool(table, "compareEnable", config.compareEnable);
-    TuiHelpers::ReadEnum(table, "compareOp", config.compareOp, CompareOp::Never, CompareOp::Always);
-
-    TuiHelpers::ReadFloat(table, "minLod", config.minLod);
-    TuiHelpers::ReadFloat(table, "maxLod", config.maxLod);
-
-    TuiHelpers::ReadBool(table, "srgb", config.srgb);
-    TuiHelpers::ReadBool(table, "readWrite", config.readWrite);
-
-    TuiHelpers::ReadFloat(table, "pixelsPerUnit", config.pixelsPerUnit);
-}
 
 
 void parseSprites(tui::table table, std::vector<Sprite>& sprites, Texture texture)
@@ -133,7 +82,7 @@ void TextureAsset::Load() {
         // Load texture properties
         if(table)
         {
-            parseProperties(table, texture->properties);
+            texture->properties.SetFromTui(table);
             parseSprites(table, sprites, texture);
         }
     }

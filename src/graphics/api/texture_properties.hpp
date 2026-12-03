@@ -1,9 +1,9 @@
 #pragma once
 #include "primitives/color.hpp"
+#include "ref.hpp"
 #include "shared_config.hpp"
 
-namespace graphics
-{
+namespace graphics {
 enum class TextureType : uint8_t
 {
     Default   = 0, // Color, linear channels
@@ -142,7 +142,9 @@ struct ImageFormat
         }
     };
 };
-
+} // namespace graphics
+class TuiTable;
+namespace graphics {
 struct TextureConfig
 {
     // Preprocessing properties
@@ -182,5 +184,7 @@ struct TextureConfig
 
     // Sprite properties
     float pixelsPerUnit = 100.f;
+
+    void SetFromTui(Ref<TuiTable> table);
 };
 } // namespace graphics
