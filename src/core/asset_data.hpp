@@ -7,9 +7,9 @@
 #include "utils/smart_reference.hpp"
 // #include "asset_manager.hpp"
 
-namespace core
+namespace exo
 {
-    class AssetManager;
+    class AssetManagerOld;
     class AssetData : public Object
     {
     public:
@@ -35,7 +35,7 @@ namespace core
         std::vector<char> data;
         using Object::Object;
         
-        friend class AssetManager;
+        friend class AssetManagerOld;
         // AssetData(id_t newID) : Object(newID) {};
     };
-} // namespace core
+} // namespace exo

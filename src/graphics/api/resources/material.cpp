@@ -3,6 +3,7 @@
 #include "imgui.h"
 #include "imgui_extensions.hpp"
 #include "modules.hpp"
+#include <memory>
 
 using graphics::ShaderParameter;
 using graphics::BufferLayout;
@@ -10,7 +11,7 @@ using graphics::BufferLayout;
 namespace graphics
 {
 
-Material::Material(const Shader *_shader, const std::string_view _name) 
+MaterialData::MaterialData(ShaderConst _shader, const std::string_view _name) 
     : shader(_shader),
     name(_name)
 {
@@ -22,54 +23,67 @@ Material::Material(const Shader *_shader, const std::string_view _name)
         {
             for(const ShaderParameter& param : bufferLayout->GetParameters())
             {
-                if(param.type.type.IsIntegral() && param.type.componentCount == 1)
+                if(!param.metaData.hasDefaultValue) continue;
+                std::visit([this, &param](const auto& value)
                 {
-                    setIntegralParam<uint64_t>(&param, param.metaData.defaultInt);
-                }
-                if(param.type.type.IsFloat() && param.type.componentCount == 1)
-                {
-                    setFloatParam<float>(&param, param.metaData.defaultFloat);
-                }
+                    using T = std::decay_t<decltype(value)>;
+
+                    if constexpr(std::is_integral_v<T>)
+                    {
+                        setIntegralParam<T>(&param, value);
+                    }
+                    else if constexpr(std::is_floating_point_v<T>)
+                    {
+                        setFloatParam<T>(&param, value);
+                    }
+                    else if constexpr(std::is_same_v<T, glm::vec2> ||
+                                    std::is_same_v<T, glm::vec3> ||
+                                    std::is_same_v<T, glm::vec4> ||
+                                    std::is_same_v<T, glm::dvec2> ||
+                                    std::is_same_v<T, glm::dvec3> ||
+                                    std::is_same_v<T, glm::dvec4>)
+                    {
+                        setFloatParam<T>(&param, value);
+                    }
+                    else if constexpr(requires { value.length(); })
+                    {
+                        setIntegralParam<T>(&param, value);
+                    }
+                }, param.metaData.defaultValue);
             }
         }
     }
-    UpdateValues();
 }
 
-Material::~Material()
+MaterialData::~MaterialData()
 {
-    graphicsModule.DeregisterMaterial(*this);
 }
 
 /// @brief Assign a texture to a material via a texture handle.
 /// @param name Name of the texture.
 /// @param handle Texture handle.
-void Material::SetTexture(const std::string &name, TextureHandle handle)
+void Material::SetTexture(const std::string &name, Texture texture, bool update)
 {
-    if(!textureIndex.contains(name))
+    if(!material) return;
+    if(!material->textureIndex.contains(name))
     {
         Console::errorf("Material has no texture named {}.", name);
         return;
     }
-    if(!handle.IsValid())
+    if(!texture.graphicsHandle().IsValid())
     {
-        Console::error("Cannot assign invalid texture handle to material.");
-        return;
+        Console::warnf("Attempting to assign texture with invalid handle to material {}", material->name);
     }
 
-    textureBindings[textureIndex.at(name)].handle = handle;
-    UpdateValues();
-}
-
-void Material::SetTexture(const std::string &name, const TextureData& texture)
-{ 
-    SetTexture(name, texture.graphicsHandle); 
+    material->textureBindings[material->textureIndex.at(name)].texture = texture;
+    if(update)
+        UpdateValues();
 }
 
 /// @brief Create data buffers and index.
 /// Migrates old values if possible.
 /// @note Values will only be migrated if both the name and type match the old version.
-void Material::UpdateLayout(bool updateVals)
+void MaterialData::UpdateLayout(bool updateVals)
 {
     materialLayout = shader->GetLayoutPtr();
     std::vector<std::byte> oldData = data;
@@ -124,27 +138,18 @@ void Material::UpdateLayout(bool updateVals)
                 if(it != oldTexMap.end())
                 {
                     uint32_t oldIndex = it->second;
-                    textureBindings.emplace_back(TextureBinding(bindingInfo.binding, oldTexBindings[oldIndex].handle));
+                    textureBindings.emplace_back(TextureBinding(bindingInfo.binding, oldTexBindings[oldIndex].texture));
                 }
                 else
                 {
-                    textureBindings.emplace_back(TextureBinding(bindingInfo.binding, TextureHandle()));
+                    textureBindings.emplace_back(TextureBinding(bindingInfo.binding, {}));
                 }
             }
         }
     }
-
-    if(updateVals)
-        UpdateValues();
 }
 
-void Material::UpdateValues()
-{
-    // Console::debugf("Updating material: {}", name);
-    graphicsModule.RegisterMaterial(*this);
-}
-
-bool Material::validateLayout() const noexcept
+bool MaterialData::validateLayout() const noexcept
 {
     if(materialLayout == nullptr)
     {
@@ -153,13 +158,13 @@ bool Material::validateLayout() const noexcept
     }
     if(materialLayout->GetMaterialLayout() == nullptr)
     {
-        Console::warnf("No material buffer layout info found for material {}", name);
+        // Console::warnf("No material buffer layout info found for material {}", name);
         return false;
     }
     return true;
 }
 
-const ShaderParameter* Material::getShaderParameter(const std::string& paramName, const BufferLayout* materialInfoLayout)
+const ShaderParameter* MaterialData::getShaderParameter(const std::string& paramName, const BufferLayout* materialInfoLayout)
 {
     const graphics::ShaderParameter* param = materialInfoLayout->GetParameter(paramName);
     if(param == nullptr)
@@ -223,7 +228,8 @@ ImGuiDataType typeToImguiTypeScalar(TypeDescription td)
 
 bool Material::drawImGuiParam(const ShaderParameter& param)
 {
-    std::byte* dest = data.data() + param.offset;
+    if(!material) return false;
+    std::byte* dest = material->data.data() + param.offset;
     std::string baseParamName = param.name + "##" + std::to_string((uint64_t)this);
     const char* paramName = baseParamName.c_str();
     bool dirty = false;
@@ -353,23 +359,24 @@ bool Material::drawImGuiParam(const ShaderParameter& param)
 
 void Material::DrawImGui()
 {
-    ImGui::Text("%s", name.c_str());
-    if(!validateLayout())
+    if(!material) return;
+    ImGui::Text("%s", material->name.c_str());
+    if(!material->validateLayout())
     {
-        UpdateLayout();
+        material->UpdateLayout();
         return;
     }
-    if(materialLayout == nullptr) 
+    if(material->materialLayout == nullptr) 
     {
         ImGui::Text("Material layout is null.");
         return;
     }
     bool dirty = false;
-    for(const ShaderLayout::BindingInfo& binding : materialLayout->GetMaterialDescriptorSet()->bindings)
+    for(const ShaderLayout::BindingInfo& binding : material->materialLayout->GetMaterialDescriptorSet()->bindings)
     {
         if(binding.type.IsBuffer())
         {
-            const BufferLayout& buffLayout = materialLayout->GetBufferLayouts()[binding.bufferIndex];
+            const BufferLayout& buffLayout = material->materialLayout->GetBufferLayouts()[binding.bufferIndex];
             for(const ShaderParameter& param : buffLayout.GetParameters())
             {
                 dirty |= drawImGuiParam(param);
@@ -383,4 +390,22 @@ void Material::DrawImGui()
     if(dirty) UpdateValues();
 }
 
-} // namespace core
+Material::Material(ShaderConst shader, const std::string_view name)
+{
+    material = std::make_shared<MaterialData>(shader, name);
+    UpdateValues();
+}
+
+Material::~Material()
+{
+    if(material == nullptr || material.use_count() > 1) return;
+    graphicsModule->DeregisterMaterial(material);
+}
+
+void Material::UpdateValues()
+{
+    if(material == nullptr) return;
+    graphicsModule->RegisterMaterial(material);
+}
+
+} // namespace exo

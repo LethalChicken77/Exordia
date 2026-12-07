@@ -2,7 +2,7 @@
 #include <GLFW/glfw3.h>
 #include <iostream>
 
-namespace core
+namespace exo
 {
 
 std::unordered_map<int, bool> Input::prevKeys{};
@@ -85,4 +85,4 @@ glm::vec2 Input::getMouseDelta()
     return mousePosition - prevMousePosition;
 }
 
-} // namespace core
+} // namespace exo

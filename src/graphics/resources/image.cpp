@@ -2,9 +2,10 @@
 #include "graphics/graphics_data.hpp"
 
 #include <format>
-#include "utils/console.hpp"
+#include "console.hpp"
 #include "buffer.hpp"
 #include "debug.hpp"
+#include "vulkan/vulkan.hpp"
 
 namespace graphics
 {
@@ -71,7 +72,7 @@ Image::Image(
 }
 
 Image::Image(
-    const TextureData &textureData,
+    TextureData* textureData,
     const ImageProperties &_properties,
     vk::MemoryPropertyFlags _memoryProperties
 ) : Image(graphicsData->GetBackend().GetDevice(), textureData, _properties, _memoryProperties)
@@ -80,13 +81,13 @@ Image::Image(
 
 Image::Image(
     internal::Device &_device,
-    const TextureData &textureData,
+    TextureData* textureData,
     const ImageProperties &_properties,
     vk::MemoryPropertyFlags _memoryProperties
 ) : device(_device),
-    width(textureData.GetWidth()),
-    height(textureData.GetHeight()),
-    depth(textureData.GetDepth()),
+    width(textureData->GetWidth()),
+    height(textureData->GetHeight()),
+    depth(textureData->GetDepth()),
     properties(_properties),
     memoryPropertyFlags(_memoryProperties)
 {
@@ -160,26 +161,14 @@ void Image::createImage()
 
     vma::AllocationCreateInfo allocCreateInfo = {};
     allocCreateInfo.usage = vma::MemoryUsage::eAuto;
-    device.GetAllocator().createImage(
+    vk::Result result = device.GetAllocator().createImage(
         &imageInfo,
         &allocCreateInfo,
         &image,
         &imageAllocation,
         &imageAllocationInfo
     );
-}
-
-vk::ComponentSwizzle getSwizzle(SwizzleChannel swiz)
-{
-    switch(swiz)
-    {
-    case SwizzleChannel::Red: return    vk::ComponentSwizzle::eR;
-    case SwizzleChannel::Green: return  vk::ComponentSwizzle::eG;
-    case SwizzleChannel::Blue: return   vk::ComponentSwizzle::eB;
-    case SwizzleChannel::Alpha: return  vk::ComponentSwizzle::eA;
-    case SwizzleChannel::Zero: return   vk::ComponentSwizzle::eOne;
-    case SwizzleChannel::One: return    vk::ComponentSwizzle::eZero;
-    }
+    VK_CHECK(result, "Failed to create texture image");
 }
 
 /// @brief Create the image view for the image
@@ -190,7 +179,10 @@ void Image::createImageView()
     viewInfo.viewType = properties.imageViewType;
     viewInfo.format = properties.format;
 
-    // TODO: Handle swizzle from TextureConfig
+    viewInfo.components.r = properties.rSwizzle;
+    viewInfo.components.g = properties.gSwizzle;
+    viewInfo.components.b = properties.bSwizzle;
+    viewInfo.components.a = properties.aSwizzle;
 
     viewInfo.subresourceRange = GetSubresourceRange();
 
@@ -204,10 +196,11 @@ void Image::create()
     createImageView();
     TransitionImageLayout(vk::ImageLayout::eUndefined, defaultLayout);
     generateMipmaps();
+    setName();
 }
 
 /// @brief Create image and initialize with data from textureData
-void Image::createInitialized(const TextureData& data)
+void Image::createInitialized(TextureData* data)
 {
     createImage();
     createImageView();
@@ -215,6 +208,7 @@ void Image::createInitialized(const TextureData& data)
     SetData(data);
     TransitionImageLayout(vk::ImageLayout::eTransferDstOptimal, defaultLayout);
     generateMipmaps();
+    setName();
 }
 
 size_t getFormatSize(VkFormat format)
@@ -271,7 +265,7 @@ void Image::generateMipmaps()
 
     for(uint32_t i = 1; i < properties.mipLevels; i++)
     {
-        Console::debugf("Generating mip {}", i);
+        // Console::debugf("Generating mip {}", i);
         vk::ImageBlit2 blit{};
         blit.srcSubresource.aspectMask = fullRange.aspectMask;
         blit.srcSubresource.mipLevel = i - 1;
@@ -333,9 +327,11 @@ void Image::generateMipmaps()
     device.EndSingleTimeCommands(cmd);
 }
 
-void Image::SetData(const TextureData &data)
+void Image::SetData(TextureData* data)
 {
-    format = data.properties.format;
+    imageName = data->name + "_Image";
+    imageViewName = data->name + "_ImageView";
+    format = data->properties.format;
     VkFormat vkFmt = ImageFormatToVkFormat(format);
     if(vkFmt == VK_FORMAT_UNDEFINED)
     {
@@ -349,12 +345,12 @@ void Image::SetData(const TextureData &data)
     // std::cout << "Buffer size: " << bufferSize << std::endl;
     // std::cout << "Data size: " << data.size() << std::endl;
     // std::cout << "Width: " << width << " Height: " << height << std::endl;
-    if(data.GetSize() != bufferSize)
+    if(data->GetSize() != bufferSize)
     {
         Console::error(
             std::format(
                 "Texture data size ({}) does not match image size ({})",
-                data.GetSize(),
+                data->GetSize(),
                 bufferSize
             ),
             "Image"
@@ -369,7 +365,7 @@ void Image::SetData(const TextureData &data)
     );
     
     stagingBuffer.Map();
-    stagingBuffer.WriteData((void *)data.GetDataPtr());
+    stagingBuffer.WriteData((void *)data->GetDataConst().data());
 
     CopyFromBuffer(stagingBuffer, width, height, 1);
 }
@@ -405,7 +401,7 @@ void Image::CopyFromBuffer(const Buffer& buffer, uint32_t width, uint32_t height
     TransitionImageLayout(prevLayout);
 }
 
-void Image::GetData(TextureData *data) const
+void Image::GetData(TextureData* data) const
 {
     #ifndef DISABLE_VALIDATION
     if(!data)
@@ -435,8 +431,31 @@ void Image::GetData(TextureData *data) const
     
     // device->copyImageToBuffer(image, stagingBuffer.getBuffer(), width, height, 1);
     
-    stagingBuffer.ReadData((void *)data->GetDataPtr());
+    stagingBuffer.ReadData((void *)data->GetDataConst().data());
 }
+
+#if DEBUG
+void Image::setName()
+{
+    vk::DebugUtilsObjectNameInfoEXT nameInfo{};
+    if(!imageName.empty())
+    {
+        nameInfo.objectType = vk::ObjectType::eImage;
+        nameInfo.objectHandle = reinterpret_cast<uint64_t>((VkImage)image);
+        nameInfo.pObjectName = imageName.c_str();
+    
+        vk::Result result = device.Get().setDebugUtilsObjectNameEXT(&nameInfo);
+    }
+    if(!imageViewName.empty())
+    {
+        nameInfo.objectType = vk::ObjectType::eImageView;
+        nameInfo.objectHandle = reinterpret_cast<uint64_t>((VkImageView)imageView);
+        nameInfo.pObjectName = imageViewName.c_str();
+
+        vk::Result result = device.Get().setDebugUtilsObjectNameEXT(&nameInfo);
+    }
+}
+#endif
 
 /// @brief Change the layout of the image
 /// @param newLayout New layout to transition to

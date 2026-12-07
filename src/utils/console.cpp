@@ -1,7 +1,13 @@
+// module exordia.console;
 #include "console.hpp"
-#include "imgui.h"
 #include <vector>
 #include <iostream>
+#include <string>
+#include <string_view>
+#include <format>
+#include <queue>
+#include <iostream>
+#include "imgui.h"
 #include "file_util.hpp"
 
 using namespace std;
@@ -34,7 +40,7 @@ void Console::pushMessage(ConsoleMessage& message)
 
 void Console::logRaw(const string_view message, bool terminalOnly)
 {
-    ConsoleMessage newMessage{message.data(), ConsoleMessage::NONE};
+    ConsoleMessage newMessage{message.data(), ConsoleMessage::Type::None};
     cout << message << endl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
@@ -42,8 +48,8 @@ void Console::logRaw(const string_view message, bool terminalOnly)
 
 void Console::log(const string_view message, const string_view source, bool terminalOnly)
 {
-    ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::INFO);
-    cout << ANSIgray << "[INFO]\t" << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
+    ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::Type::Info);
+    cout << ANSIgray << "[I] " << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
 }
@@ -53,24 +59,24 @@ void Console::debug(const string_view message, const string_view source, bool te
     #ifndef DEBUG
     return; // Strip debug messages in release mode
     #endif
-    ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::DEBUG_T);
-    cout << ANSIgreen << "[DEBUG]\t" << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
+    ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::Type::Debug);
+    cout << ANSIgreen << "[D] " << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
 }
 
 void Console::warn(const string_view message, const string_view source, bool terminalOnly)
 {
-    ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::WARNING);
-    cout << ANSIyellow << "[WARNING] " << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
+    ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::Type::Warning);
+    cout << ANSIyellow << "[W] " << ANSIreset << newMessage.message << consoleEndl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
 }
 
 void Console::error(const string_view message, const string_view source, bool terminalOnly)
 {
-    ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::ERROR);
-    cout << ANSIred << "[ERROR]\t" << ANSIreset << newMessage.message << endl; // Print to standard output
+    ConsoleMessage newMessage = constructMessage(message, source, ConsoleMessage::Type::Error);
+    cout << ANSIred << "[E] " << ANSIreset << newMessage.message << endl; // Print to standard output
     if(!terminalOnly)
         pushMessage(newMessage);
 }
@@ -130,23 +136,23 @@ void Console::drawImGui()
 
             switch(message.type)
             {
-                case ConsoleMessage::INFO:
-                    ImGui::TextColored(ImVec4(0.5,0.5,0.5,1), "[INFO]");
+                case ConsoleMessage::Type::Info:
+                    ImGui::TextColored(ImVec4(0.5,0.5,0.5,1), "[I]");
                     ImGui::SameLine();
                     break;
 
-                case ConsoleMessage::DEBUG_T:
-                    ImGui::TextColored(ImVec4(0,1,0,1), "[DEBUG]");
+                case ConsoleMessage::Type::Debug:
+                    ImGui::TextColored(ImVec4(0,1,0,1), "[D]");
                     ImGui::SameLine();
                     break;
                 
-                case ConsoleMessage::WARNING:
-                    ImGui::TextColored(ImVec4(1,1,0,1), "[WARNING]");
+                case ConsoleMessage::Type::Warning:
+                    ImGui::TextColored(ImVec4(1,1,0,1), "[W]");
                     ImGui::SameLine();
                     break;
                 
-                case ConsoleMessage::ERROR:
-                    ImGui::TextColored(ImVec4(1,0,0,1), "[ERROR]");
+                case ConsoleMessage::Type::Error:
+                    ImGui::TextColored(ImVec4(1,0,0,1), "[E]");
                     ImGui::SameLine();
                     break;
 
@@ -154,7 +160,7 @@ void Console::drawImGui()
                     break;
             }
             
-            ImGui::Text("%s", message.message.c_str());
+            ImGui::Text(" %s", message.message.c_str());
         }
         
         if (scrollToBottom)

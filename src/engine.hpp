@@ -1,4 +1,5 @@
 #pragma once
+
 #include <string>
 #include <vector>
 #include <GLFW/glfw3.h>
@@ -9,11 +10,11 @@
 #include "core/game_object.hpp"
 #include "utils/debug.hpp"
 #include "utils/random.hpp"
-#include "utils/console.hpp"
 #include "core/scene.hpp"
 #include "temp_data.hpp"
+#include "graphics/api.hpp"
 
-namespace core
+namespace exo
 {
 
 class Engine
@@ -30,7 +31,7 @@ public:
 
     void init();
     void close();
-    bool isOpen() const { return graphicsModule.GetWindow()->IsOpen(); }
+    bool isOpen() const { return graphicsModule->GetWindow()->IsOpen(); }
 
     void run();
 
@@ -42,17 +43,11 @@ private:
 
     static void windowRefreshCallback(GLFWwindow *window);
 
-    VkInstance instance;
-    VkApplicationInfo appInfo{};
-    graphics::Shader* shader;
-    graphics::Shader* gShader;
-    graphics::Shader* sbShader;
-    graphics::Shader* pbr;
 
-    Scene scene;
+    std::unique_ptr<Scene> scene;
 
     Camera camera{};
     Transform cameraTransform{};
 };
 
-} // namespace core
+} // namespace exo

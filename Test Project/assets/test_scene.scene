@@ -1,0 +1,48 @@
+entities = [
+{
+    id = 0
+    name = "Yellow Monkey"
+    components = {
+    {
+        id = 1
+        type = "Transform"
+        parent = 0
+        position = vec3(-4,0,0)
+    },
+    {
+        id = 2
+        type = "MeshRenderer"
+        mesh = "models/monkey_high_res.obj"
+        material = "basic_yellow.material"
+    },
+    }
+},
+{
+    id = 1
+    name = "Blue Monkey"
+    components = {
+    {
+        id = 2
+        type = "Transform"
+        parent = 0
+        position = vec3(-4,0,0)
+    },
+    {
+        id = 3
+        type = "MeshRenderer"
+        mesh = "models/monkey_high_res.obj"
+        material = "basic_blue.material"
+    },
+    }
+},
+{
+    name = "Terrain"
+    transform = {
+        position = vec3(0,0,0)
+    }
+    meshRenderer = {
+        mesh = "models/terrain - High res.obj"
+        material = "ground.material"
+    }
+},
+]

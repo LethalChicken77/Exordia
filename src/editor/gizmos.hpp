@@ -1,4 +1,4 @@
-#include "core/mesh.hpp"
+#include "core/resources/mesh.hpp"
 
 namespace editor
 {
@@ -6,18 +6,18 @@ namespace editor
     {
         public:
             // Visuals for transformation gizmos
-            static std::unique_ptr<core::MeshData> createMoveHandleMesh();
-            static std::unique_ptr<core::MeshData> createScaleHandleMesh();
-            static std::unique_ptr<core::MeshData> createRotateHandleMesh();
-            static std::unique_ptr<core::MeshData> createUniformHandleMesh();
-            static std::unique_ptr<core::MeshData> createPlanarHandleMesh(); // Uniform planar transformation
-            static std::unique_ptr<core::MeshData> createRotateHandleOccluder(); // Sphere to hide back side of rotate handles
+            static std::unique_ptr<exo::MeshData> createMoveHandleMesh();
+            static std::unique_ptr<exo::MeshData> createScaleHandleMesh();
+            static std::unique_ptr<exo::MeshData> createRotateHandleMesh();
+            static std::unique_ptr<exo::MeshData> createUniformHandleMesh();
+            static std::unique_ptr<exo::MeshData> createPlanarHandleMesh(); // Uniform planar transformation
+            static std::unique_ptr<exo::MeshData> createRotateHandleOccluder(); // Sphere to hide back side of rotate handles
             
             // Hitboxes for handles, bigger than the visuals
-            static std::unique_ptr<core::MeshData> createBarHandleHitbox(); // Shared between move and scale handles
-            static std::unique_ptr<core::MeshData> createUniformHandleHitbox();
-            static std::unique_ptr<core::MeshData> createPlanarHandleHitbox();
-            static std::unique_ptr<core::MeshData> createRotateHandleHitbox();
+            static std::unique_ptr<exo::MeshData> createBarHandleHitbox(); // Shared between move and scale handles
+            static std::unique_ptr<exo::MeshData> createUniformHandleHitbox();
+            static std::unique_ptr<exo::MeshData> createPlanarHandleHitbox();
+            static std::unique_ptr<exo::MeshData> createRotateHandleHitbox();
 
     };
 } // namespace editor

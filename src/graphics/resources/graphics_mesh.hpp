@@ -10,7 +10,7 @@
 #include <string>
 #include <iostream>
 
-#include "core/mesh.hpp"
+#include "core/resources/mesh.hpp"
 #include "engine_types.hpp"
 
 #include "graphics/resources/layouts/vertex_layout.hpp"
@@ -21,8 +21,8 @@ namespace graphics
     {
     public:
 
-        GraphicsMesh(const core::MeshData* meshptr);
-        GraphicsMesh(internal::Device &device, const core::MeshData* meshptr);
+        GraphicsMesh(const exo::MeshData* meshptr);
+        GraphicsMesh(internal::Device &device, const exo::MeshData* meshptr);
         ~GraphicsMesh();
 
         GraphicsMesh(const GraphicsMesh&) = delete;
@@ -36,7 +36,7 @@ namespace graphics
     private:
         internal::Device &m_device;
 
-        const core::MeshData* m_meshData;
+        const exo::MeshData* m_meshData;
         uint32_t m_vertexCount = 0;
         uint32_t m_indexCount = 0;
 
@@ -51,14 +51,12 @@ namespace graphics
         void createPositionBuffer();
         void createVertexBuffer(const VertexLayout& vertexLayout);
         void createIndexBuffer();
-        
-        void loadModelFromObj(const std::string& filename);
     };
     
-    struct MeshRenderData
+    struct MeshDrawInfo
     {
-        MeshRenderData(MeshHandle handle, const glm::mat4& _transform, MaterialHandle materialHandle = {}, id_t objID = -1);
-        MeshRenderData(MeshHandle handle, const std::vector<glm::mat4>& _transform, MaterialHandle materialHandle = {}, id_t objID = -1);
+        MeshDrawInfo(MeshHandle handle, const glm::mat4& _transform, MaterialHandle materialHandle = {}, id_t objID = -1);
+        MeshDrawInfo(MeshHandle handle, const std::vector<glm::mat4>& _transform, MaterialHandle materialHandle = {}, id_t objID = -1);
 
         MeshHandle handle;
         uint32_t objectID;
@@ -66,7 +64,8 @@ namespace graphics
         std::vector<glm::mat4> transforms{};
         std::unique_ptr<Buffer> instanceBuffer{};
 
-        std::unique_ptr<Buffer> CreateInstanceBuffer(internal::Device &device, const std::vector<glm::mat4> &transforms);
+    private:
+        std::unique_ptr<Buffer> createInstanceBuffer(internal::Device &device, const std::vector<glm::mat4> &transforms);
         // void UpdateInstanceBuffer(const std::vector<glm::mat4> &transforms);
     };
 }

@@ -1,0 +1,1 @@
+vertFragShader = "${INTERNAL}/shaders/PBR.slang"

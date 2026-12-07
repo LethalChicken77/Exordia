@@ -37,7 +37,7 @@ struct InputAttachments
 };
 
 
-class RenderNode
+class IRenderNode
 {
 public:
     std::string name;
@@ -53,19 +53,19 @@ private:
 };
 
 /// @brief A render operation
-class RenderPass : public RenderNode
+class RenderPass : public IRenderNode
 {
 public:
     void Execute(FrameContext context);
 };
 
-class ComputePass : public RenderNode
+class ComputePass : public IRenderNode
 {
 public:
     void Execute(FrameContext context);
 };
 
-class RenderGraph : public RenderNode
+class RenderGraph : public IRenderNode
 {
 public:
     class Builder

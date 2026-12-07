@@ -14,7 +14,8 @@ void SlangReflect::GenerateLayouts(
     int vertEntryPoint, 
     int fragEntryPoint, 
     ShaderLayout* globalLayout, 
-    VertexLayout* vertLayout, 
+    VertexLayout* vertLayout,
+    VertexLayout* instanceLayout,
     uint32_t stageFlags)
 {
     if(globalLayout == nullptr && vertLayout == nullptr) return; // No work to do
@@ -32,7 +33,7 @@ void SlangReflect::GenerateLayouts(
     if(globalLayout)
         reflectLayout(globals, globalLayout, stageFlags);
     if(vertLayout)
-        reflectVertex(vertRefl, vertLayout);
+        reflectVertex(vertRefl, vertLayout, instanceLayout);
 }
 
 using DescriptorSetInfo = ShaderLayout::DescriptorSetInfo;
@@ -405,17 +406,32 @@ std::vector<ShaderParameter> SlangReflect::reflectStruct(slang::VariableLayoutRe
                     }
                 }
 
-                if(field->getVariable()->hasDefaultValue())
+                ISlangBlob* blob = nullptr;
+                SlangResult result = field->getVariable()->getDefaultValueBlob(&blob);
+
+                if(SLANG_FAILED(result))
                 {
-                    if(param.type.type.IsIntegral())
+                    // Handle reflection error.
+                }
+                else if(blob != nullptr)
+                {
+                    const void* buffer = blob->getBufferPointer();
+                    size_t varSize = blob->getBufferSize();
+
+                    if(!decodeDefaultValue(
+                        field->getType(),
+                        buffer,
+                        varSize,
+                        param.metaData.defaultValue))
                     {
-                        field->getVariable()->getDefaultValueInt(&param.metaData.defaultInt);
+                        // Unsupported type or unexpected blob size.
                     }
-                    else if(param.type.type == DataType::Float)
+                    else
                     {
-                        field->getVariable()->getDefaultValueFloat(&param.metaData.defaultFloat);
+                        param.metaData.hasDefaultValue = true;
                     }
-                    // Console::debugf("{} default: {}", field->getName(), param.metaData.defaultFloat);
+
+                    blob->release();
                 }
             }
             break;
@@ -491,7 +507,7 @@ bool SlangReflect::handleVertexField(slang::VariableLayoutReflection* field, Att
     }
 
     attrFormat.componentCount = field->getType()->getColumnCount();
-    attrFormat.arrayCount  = field->getType()->getRowCount();
+    attrFormat.arrayCount = 1;
     // uint32_t elementSize = 0;
     slang::TypeReflection::ScalarType scalarType = field->getType()->getScalarType();
     switch(scalarType)
@@ -567,65 +583,262 @@ bool SlangReflect::handleVertexField(slang::VariableLayoutReflection* field, Att
     return true;
 }
 
-void SlangReflect::reflectVertex(slang::EntryPointReflection* reflect, VertexLayout* vertLayout)
+void SlangReflect::reflectVertex(
+    slang::EntryPointReflection* reflect,
+    VertexLayout* vertLayout,
+    VertexLayout* instanceLayout)
 {
-    reflect->getTypeLayout();
-    // uint32_t weightsBufferoffset = 0;
-    uint32_t locationBase = 0;
     *vertLayout = VertexLayout();
+    *instanceLayout = VertexLayout();
+
+    int location = 0;
+
     for(uint32_t i = 0; i < reflect->getParameterCount(); i++)
     {
-        // Leaving this as a loop in case I need to parse instance layout
-        
         slang::VariableLayoutReflection* param = reflect->getParameterByIndex(i);
+        slang::VariableReflection* variable = param->getVariable();
+        slang::TypeReflection* type = param->getType();
+
+        if(variable == nullptr) continue;
+        if(type == nullptr) continue;
+
+        bool isVertexLayout = false;
+        bool isInstanceLayout = false;
+
+        for(uint32_t j = 0; j < type->getUserAttributeCount(); j++)
+        {
+            slang::Attribute* userAttribute = type->getUserAttributeByIndex(j);
+            if(userAttribute == nullptr) continue;
+
+            const char* name = userAttribute->getName();
+            if(name == nullptr) continue;
+
+            if(std::strcmp(name, "VertexLayout") == 0)
+                isVertexLayout = true;
+            else if(std::strcmp(name, "InstanceLayout") == 0)
+                isInstanceLayout = true;
+        }
+
+        // Skip untagged or ambiguously tagged parameters.
+        if(isVertexLayout == isInstanceLayout) continue;
+
+        VertexLayout* targetLayout = isVertexLayout ? vertLayout : instanceLayout;
+        if(targetLayout == nullptr) continue;
+
         slang::TypeLayoutReflection* typeLayout = param->getTypeLayout();
-        // if (param->getCategory() == slang::ParameterCategory::VaryingInput ||
-        //     param->getCategory() == slang::ParameterCategory::Mixed)
-        uint32_t nextLocation;
         uint32_t bufferOffset = 0;
+
+        if(typeLayout == nullptr) continue;
         for(uint32_t j = 0; j < typeLayout->getFieldCount(); j++)
         {
             slang::VariableLayoutReflection* field = typeLayout->getFieldByIndex(j);
-            
-            Attribute attribute{};
-            bool result = handleVertexField(field, attribute);
-            uint8_t location = param->getOffset(SLANG_PARAMETER_CATEGORY_VARYING_INPUT) + field->getOffset(SLANG_PARAMETER_CATEGORY_VARYING_INPUT);
-            
-            // nextLocation = glm::max(localLocation + locationBase + attribute.format.arrayCount, nextLocation);
-            
-            // attribute.location = field->getOffset(SlangParameterCategory);
-            // Console::logf("Name: {}", field->getName());
-            // Console::logf("\tLocation: {}", location);
-            if(i == 1) 
-            {
-                if(attribute.semantic == AttrSemantic::I_Model)
-                    vertLayout->instanceBaseLocation = glm::min(vertLayout->instanceBaseLocation, location);
-                break; // Don't add instance parameters to vertex layout
-            }
-            // attribute.location = field->getOffset(SLANG_PARAMETER_CATEGORY_VERTEX_INPUT);
-            attribute.location = location;
-            // attribute.location = field->getSemanticIndex();
-            
-            if(!result) continue;
 
-            if(attribute.semantic == AttrSemantic::Position)
+            for(int i = 0; i < field->getType()->getRowCount(); i++)
             {
-                attribute.offset = 0;
+                Attribute attribute{};
+                bool fieldValid = handleVertexField(field, attribute);
+                if(fieldValid < 1) continue;
+    
+                uint32_t location = 
+                    param->getOffset(SLANG_PARAMETER_CATEGORY_VARYING_INPUT) +
+                    field->getOffset(SLANG_PARAMETER_CATEGORY_VARYING_INPUT) + i;
+    
+                attribute.location = location;
+                if(attribute.semantic == AttrSemantic::Position)
+                {
+                    attribute.offset = 0;
+                }
+                else
+                {
+                    bufferOffset = Alignment::AlignUp(
+                        bufferOffset,
+                        attribute.format.GetAlignment(false));
+    
+                    attribute.offset = bufferOffset;
+                    bufferOffset += attribute.format.GetSize();
+                }
+    
+                targetLayout->vertexAttributes.push_back(attribute);
             }
-            else
-            {
-                bufferOffset = Alignment::AlignUp(bufferOffset, attribute.format.GetAlignment(false)); // Don't worry about alignment
-                attribute.offset = bufferOffset;
-                bufferOffset += attribute.format.GetSize();
-            }
-
-            vertLayout->vertexAttributes.push_back(attribute);
         }
     }
-    // Console::logf("{}", vertLayout->ToString());
 }
 
 
+template<typename T>
+bool SlangReflect::readDefaultScalar(const void* buffer, size_t bufferSize, T& value)
+{
+    if(buffer == nullptr || bufferSize != sizeof(T))
+        return false;
+
+    std::memcpy(&value, buffer, sizeof(T));
+    return true;
+}
+
+template<typename T, glm::length_t N>
+bool SlangReflect::readDefaultVector(
+    const void* buffer,
+    size_t bufferSize,
+    glm::vec<N, T, glm::defaultp>& value)
+{
+    if(buffer == nullptr || bufferSize != sizeof(T) * N)
+        return false;
+
+    T components[N];
+    std::memcpy(components, buffer, sizeof(components));
+
+    for(glm::length_t i = 0; i < N; ++i)
+        value[i] = components[i];
+
+    return true;
+}
+
+template<typename T, typename Variant>
+bool SlangReflect::decodeDefaultScalarOrVector(
+    const void* buffer,
+    size_t bufferSize,
+    size_t elementCount,
+    Variant& out)
+{
+    if(elementCount == 1)
+    {
+        T value;
+
+        if(!readDefaultScalar(buffer, bufferSize, value))
+            return false;
+
+        out = value;
+        return true;
+    }
+
+    if(elementCount == 2)
+    {
+        glm::vec<2, T, glm::defaultp> value;
+
+        if(!readDefaultVector<T, 2>(buffer, bufferSize, value))
+            return false;
+
+        out = value;
+        return true;
+    }
+
+    if(elementCount == 3)
+    {
+        glm::vec<3, T, glm::defaultp> value;
+
+        if(!readDefaultVector<T, 3>(buffer, bufferSize, value))
+            return false;
+
+        out = value;
+        return true;
+    }
+
+    if(elementCount == 4)
+    {
+        glm::vec<4, T, glm::defaultp> value;
+
+        if(!readDefaultVector<T, 4>(buffer, bufferSize, value))
+            return false;
+
+        out = value;
+        return true;
+    }
+
+    return false;
+}
+
+template<typename Variant>
+bool SlangReflect::decodeDefaultValue(
+    slang::TypeReflection* type,
+    const void* buffer,
+    size_t bufferSize,
+    Variant& out)
+{
+    if(type == nullptr)
+        return false;
+
+    size_t elementCount = 1;
+
+    switch(type->getKind())
+    {
+        case slang::TypeReflection::Kind::Scalar:
+        case slang::TypeReflection::Kind::Enum:
+            break;
+
+        case slang::TypeReflection::Kind::Vector:
+            elementCount = type->getElementCount();
+
+            if(elementCount < 2 || elementCount > 4)
+                return false;
+
+            break;
+
+        default:
+            return false;
+    }
+
+    switch(type->getScalarType())
+    {
+        case slang::TypeReflection::Bool:
+        {
+            if(elementCount != 1)
+                return false;
+
+            uint32_t value;
+
+            if(!readDefaultScalar(buffer, bufferSize, value))
+                return false;
+
+            out = value != 0;
+            return true;
+        }
+
+        case slang::TypeReflection::Int8:
+            return decodeDefaultScalarOrVector<int8_t>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::UInt8:
+            return decodeDefaultScalarOrVector<uint8_t>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::Int16:
+            return decodeDefaultScalarOrVector<int16_t>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::UInt16:
+            return decodeDefaultScalarOrVector<uint16_t>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::Int32:
+            return decodeDefaultScalarOrVector<int32_t>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::UInt32:
+            return decodeDefaultScalarOrVector<uint32_t>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::Int64:
+        case slang::TypeReflection::IntPtr:
+            return decodeDefaultScalarOrVector<int64_t>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::UInt64:
+        case slang::TypeReflection::UIntPtr:
+            return decodeDefaultScalarOrVector<uint64_t>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::Float32:
+            return decodeDefaultScalarOrVector<float>(
+                buffer, bufferSize, elementCount, out);
+
+        case slang::TypeReflection::Float64:
+            return decodeDefaultScalarOrVector<double>(
+                buffer, bufferSize, elementCount, out);
+
+        default:
+            return false;
+    }
+}
 
 // ---------------------------------SPIRV REFLECT--------------------------------------
 

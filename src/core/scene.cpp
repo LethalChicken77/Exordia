@@ -1,12 +1,16 @@
 #include "scene.hpp"
+#include "asset_manager.hpp"
+#include "assets/model_asset.hpp"
 #include "modules.hpp"
+#include "resources/mesh.hpp"
 #include "temp_data.hpp"
+#include "object_manager.hpp"
 
-namespace core
+namespace exo
 {
-void Scene_t::loadScene()
+void Scene::loadScene()
 {
-    Console::log("Loading scene: " + name, "Scene");
+    Console::log("Loading scene: ", "Scene");
     // Original vertex buffer testing code, must keep
     // Triangle
     // std::vector<GraphicsMesh::Vertex> vertices {
@@ -15,11 +19,10 @@ void Scene_t::loadScene()
     //     {{-0.5f, 0.5f, 0.0f}, {0.0f, 0.0f}}
     // };
 
-    Mesh monkeyMesh = Mesh::loadObj("internal/models/monkey_high_res.obj", "Monkey Mesh");
-    Mesh terrainMesh = Mesh::loadObj("internal/models/terrain.obj", "Terrain Mesh");
-    Mesh haloMesh = Mesh::loadObj("internal/models/halo_skybox.obj", "Halo Mesh");
+    gameData->monkeyMesh = AssetManager::LoadAsset<ModelAsset>("assets/models/monkey_high_res.obj");
+    gameData->terrainMesh = AssetManager::LoadAsset<ModelAsset>("assets/models/terrain - High res.obj");
+    gameData->haloMesh = AssetManager::LoadAsset<ModelAsset>("assets/models/halo_skybox.obj");
     // terrainMesh.generateTangents();
-    Mesh cubeMesh = Mesh::createCube(0.1f, "Cube");
 
     GameObject obj{ObjectManager::Instantiate<GameObject_t>("Basic Monkey")};
     GameObject obj2{ObjectManager::Instantiate<GameObject_t>("Floor")};
@@ -28,11 +31,11 @@ void Scene_t::loadScene()
     // std::cout << "Creating Grid" << std::endl;
     // obj.mesh = GraphicsMesh::createGrid(512, 512, {50.0f, 50.0f});
     // obj.materialID = 0;
-    obj->mesh = monkeyMesh;
+    obj->model = gameData->monkeyMesh;
     // obj->mesh = graphics::GraphicsMesh::loadObj("internal/models/Nefertiti.obj");
     // obj->mesh->generateNormals();
     // obj->mesh->createBuffers();
-    obj->material = gameData->materials.Get(0);
+    obj->material = gameData->yellowMaterial->GetMaterial();
     obj->transform.setPosition(glm::vec3(2, 0, 0));
     // obj->transform.scale = glm::vec3(0.01f);
     // obj->transform.scale = glm::vec3(-0.01f, 0.01f, 0.01f); // TODO: Make sure negative scaling doesn't turn models inside out
@@ -40,19 +43,18 @@ void Scene_t::loadScene()
 
     // obj2.mesh = GraphicsMesh::loadObj("internal/models/monkey_high_res.obj");
     // obj2->mesh = Mesh::createGrid(250,250, {500.0f, 500.0f});
-    obj2->mesh = terrainMesh;
-    // obj2->material = gameData->materials.Get(0);
-    obj2->material = gameData->materials.Get(2);
+    obj2->model = gameData->terrainMesh;
+    obj2->material = gameData->groundMaterial->GetMaterial();
     obj2->transform.setPosition(glm::vec3(0, -2, 0));
     obj2->transform.setScale(glm::vec3(16));
 
-    obj3->mesh = monkeyMesh;
-    obj3->material = gameData->materials.Get(1);
+    obj3->model = gameData->monkeyMesh;
+    obj3->material = gameData->blueMaterial->GetMaterial();
     obj3->transform.setPosition(glm::vec3(-4, 0, 0));
     obj3->transform.parent = &obj->transform;
 
-    obj4->mesh = haloMesh;
-    obj4->material = gameData->materials.Get(1);
+    obj4->model = gameData->haloMesh;
+    obj4->material = gameData->blueMaterial->GetMaterial();
     obj4->transform.setScale(glm::vec3(10000000));
     // obj3.mesh = GraphicsMesh::createSierpinskiPyramid(12.0f, 8);
     // obj3.materialID = 2;
@@ -63,7 +65,7 @@ void Scene_t::loadScene()
     Console::log("Scene loaded with " + std::to_string(gameObjects.size()) + " game objects.", "Scene");
 }
 
-void Scene_t::update(double deltaTime)
+void Scene::update(double deltaTime)
 {
     int counter = 0;
     for(GameObject &obj : gameObjects)
@@ -89,7 +91,7 @@ void Scene_t::update(double deltaTime)
     }
 }
 
-void Scene_t::drawScene()
+void Scene::drawScene()
 {
     for(const GameObject& obj : gameObjects)
     {
@@ -108,16 +110,16 @@ void Scene_t::drawScene()
         // }
         // }
         // }
-        // graphicsModule.DrawMesh(obj->mesh, obj->materialID, transforms);
-        graphicsModule.DrawMesh(obj->mesh, *obj->material, obj->transform.getTransform(), obj->getInstanceID());
+        // graphicsModule->DrawMesh(obj->mesh, obj->materialID, transforms);
+        // TODO: Mesh + sprite renderer components
+        graphicsModule->DrawMesh(
+            obj->model->GetMesh(), 
+            obj->material, 
+            obj->transform.getTransform(), 
+            obj->getInstanceID());
         // if(obj->getInstanceID() == selectedObject)
-        //     graphicsModule.drawMeshOutline(obj->mesh, obj->transform.getTransform());
+        //     graphicsModule->drawMeshOutline(obj->mesh, obj->transform.getTransform());
     }
 
 }
-
-Scene::Scene(const std::string& sceneName)
-{
-    ptr = ObjectManager::Instantiate<Scene_t>(sceneName);
-}
-} // namespace core
+} // namespace exo

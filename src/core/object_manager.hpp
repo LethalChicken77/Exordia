@@ -7,11 +7,10 @@
 #include "engine_types.hpp"
 #include <imgui.h>
 
-namespace core
+namespace exo
 {
     class AssetData; // Needed to ensure assets are not directly instantiated
-    class AssetManager;
-    class ObjectManager
+    class ObjectManager // TODO: Yeet ObjectManager to the shadow dimension
     {
         public:
             static Object *getObject(id_t objectID);
@@ -27,6 +26,8 @@ namespace core
             static bool deleteObject(id_t objID); // TODO: Implement
 
             static void drawImGui();
+
+            static void Destroy();
         private:
             template<class T>
             static T *InstantiateInternal(const std::string& name = "New Object")
@@ -44,7 +45,5 @@ namespace core
             static std::unordered_map<id_t, Object*> objectIDDictionary; // Easy accessing via index
             // std::unordered_map<std::string, Object*> objectNameDictionary; // Easy accessing via index // TODO: Implement later to account for renaming
             static std::vector<std::unique_ptr<Object>> objectList; // Where objects live in memory
-
-            friend class AssetManager;
     };
-} // namespace core
+} // namespace exo

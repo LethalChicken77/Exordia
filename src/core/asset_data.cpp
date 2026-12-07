@@ -1,8 +1,8 @@
 #include "asset_data.hpp"
 #include "utils/file_util.hpp"
-#include "utils/console.hpp"
+#include "console.hpp"
 
-namespace core
+namespace exo
 {
 void AssetData::LoadData()
 {
@@ -11,6 +11,6 @@ void AssetData::LoadData()
         Console::error("File not found: " + path, "AssetData");
         return;
     }
-    data = FileUtil::ReadFileToCharVector(path);
+    data = FileUtil::ReadFile<std::vector<char>>(path);
 }
-} // namespace core
+} // namespace exo

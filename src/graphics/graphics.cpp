@@ -1,7 +1,7 @@
 #include "utils/debug.hpp"
 #include "graphics.hpp"
 #include "graphics_data.hpp"
-#include "utils/console.hpp"
+#include "console.hpp"
 #include "resources/buffer.hpp"
 #include "resources/image.hpp"
 #include "rendering/swap_chain.hpp"
@@ -15,12 +15,13 @@
 
 namespace graphics
 {
-    Graphics::Graphics(const std::string& appName, const std::string& engName)
+    Graphics::Graphics(std::string_view appName, std::string_view engName)
     {
         Console::log("Initializing graphics module", "Graphics");
         graphicsData = std::make_unique<GraphicsData>();
         graphicsData->backend.init(appName, engName);
-        graphicsData->window = std::make_unique<Window>(1000, 600, engName + " - " + appName);
+        std::string windowTitle = std::string(engName) + " - " + std::string(appName);
+        graphicsData->window = std::make_unique<Window>(1000, 600, windowTitle);
         graphicsData->renderer = std::make_unique<FrameOrchestrator>(graphicsData->backend.GetDevice(), graphicsData->window.get());
         graphicsData->pipelineRegistry.init();
         graphicsData->textureRegistry.Init();
@@ -123,8 +124,8 @@ namespace graphics
     {
         Console::log("Shutting down graphics module", "Graphics");
         drawQueue.clear();
+        spriteDrawQueue.clear();
         graphicsData.reset();
-        graphicsData.release(); // Ensure it's not freed again on exit
     }
 
     void Graphics::SetCamera(const Camera &camera)
@@ -144,14 +145,82 @@ namespace graphics
         cameraState.infiniteFarPlane = camera.properties.infiniteFarPlane;
     }
 
-    void Graphics::DrawMesh(const core::Mesh& meshData, const Material& material, const std::vector<glm::mat4>& modelMatrices, int instanceID)
+    void Graphics::DrawMesh(const exo::Mesh& meshData, Ref<MaterialData> material, const std::vector<glm::mat4>& modelMatrices, int instanceID)
     {
-        drawQueue.push_back(MeshRenderData(meshData->graphicsHandle, modelMatrices, material.graphicsHandle, instanceID));
+        if(!material || !graphicsData->materialRegistry.IsValid(material->graphicsHandle))
+        {
+            Console::warn("Invalid material handle passed to Draw", "Graphics");
+            return; // TODO: Draw with debug material
+        }
+        else if(!meshData || !graphicsData->meshRegistry.IsValid(meshData->graphicsHandle))
+        {
+            Console::warn("Invalid mesh handle passed to Draw", "Graphics");
+            return; // TODO: Draw with debug mesh
+        }
+        drawQueue.push_back(MeshDrawInfo(
+            meshData->graphicsHandle, 
+            modelMatrices, 
+            material->graphicsHandle, 
+            instanceID));
     }
 
-    void Graphics::DrawMesh(const core::Mesh& meshData, const Material& material, const glm::mat4& modelMatrix, int instanceID)
+    void Graphics::DrawMesh(const exo::Mesh& meshData, Ref<MaterialData> material, const glm::mat4& modelMatrix, int instanceID)
     {
-        drawQueue.push_back(MeshRenderData(meshData->graphicsHandle, modelMatrix, material.graphicsHandle, instanceID));
+        if(!material || !graphicsData->materialRegistry.IsValid(material->graphicsHandle))
+        {
+            Console::warn("Invalid material handle passed to Draw", "Graphics");
+            return; // TODO: Draw with debug material
+        }
+        else if(!meshData || !graphicsData->meshRegistry.IsValid(meshData->graphicsHandle))
+        {
+            Console::warn("Invalid mesh passed to Draw", "Graphics");
+            return; // TODO: Draw with debug mesh
+        }
+        drawQueue.push_back(MeshDrawInfo(
+            meshData->graphicsHandle, 
+            modelMatrix,
+            material->graphicsHandle, 
+            instanceID));
+    }
+
+    void Graphics::DrawSprite(const Sprite& sprite, Ref<MaterialData> material, const glm::mat4& modelMatrix, int instanceID)
+    {
+        DrawSprite({sprite, sprite.GetSimpleSize(), SpriteDrawMode::Stretch}, material, {&modelMatrix, 1}, instanceID);
+    }
+
+    void Graphics::DrawSprite(const Sprite& sprite, Ref<MaterialData> material, const std::span<const glm::mat4> modelMatrices, int instanceID)
+    {
+        DrawSprite({sprite, sprite.GetSimpleSize(), SpriteDrawMode::Stretch}, material, modelMatrices, instanceID);
+    }
+
+    void Graphics::DrawSprite(const Sprite& sprite, glm::vec2 size, Ref<MaterialData> material, const glm::mat4& modelMatrix, int instanceID)
+    {
+        DrawSprite({sprite, size, SpriteDrawMode::Stretch}, material, {&modelMatrix, 1}, instanceID);
+    }
+
+    void Graphics::DrawSprite(const Sprite& sprite, glm::vec2 size, Ref<MaterialData> material, const std::span<const glm::mat4> modelMatrices, int instanceID)
+    {
+        DrawSprite({sprite, size, SpriteDrawMode::Stretch}, material, modelMatrices, instanceID);
+    }
+
+    void Graphics::DrawSprite(const SpriteDrawInfo& drawInfo, Ref<MaterialData> material, const glm::mat4& modelMatrix, int instanceID)
+    {
+        DrawSprite(drawInfo, material, {&modelMatrix, 1}, instanceID);
+    }
+
+    void Graphics::DrawSprite(const SpriteDrawInfo& drawInfo, Ref<MaterialData> material, const std::span<const glm::mat4> modelMatrices, int instanceID)
+    {
+        if(!graphicsData->materialRegistry.IsValid(material->graphicsHandle))
+        {
+            Console::warn("Invalid material handle passed to DrawSprite", "Graphics");
+            return; // TODO: Draw with debug material
+        }
+        spriteDrawQueue.push_back(SpriteDrawCall(
+            drawInfo,
+            modelMatrices,
+            material->graphicsHandle,
+            instanceID
+        ));
     }
 
     void Graphics::DrawFrame()
@@ -191,12 +260,12 @@ namespace graphics
                 passInfo
             );
 
-            for(MeshRenderData &renderData : drawQueue)
+            for(MeshDrawInfo &drawInfo : drawQueue)
             {
-                GraphicsMaterial *mat = graphicsData->materialRegistry.Get(renderData.materialHandle);
-                // Console::debugf("{}", renderData.materialHandle.index);
+                GraphicsMaterial *mat = graphicsData->materialRegistry.Get(drawInfo.materialHandle);
+                // Console::debugf("{}", drawInfo.materialHandle.index);
                 if(mat == nullptr) continue;
-                GraphicsPipeline *currentPipeline = graphicsData->pipelineRegistry.Get(mat->base->shader->graphicsHandle);
+                GraphicsPipeline *currentPipeline = graphicsData->pipelineRegistry.Get(mat->shaderHandle);
                 if(currentPipeline == nullptr) continue;
                 currentPipeline->Bind(renderContext.commandBuffer);
                 localDescriptorSets = {mat->GetDescriptorSet()}; // This is terrible. TODO: literally anything else
@@ -215,12 +284,39 @@ namespace graphics
                         nullptr
                     );
 
-                GraphicsMesh* mesh = graphicsData->meshRegistry.Get(renderData.handle);
+                GraphicsMesh* mesh = graphicsData->meshRegistry.Get(drawInfo.handle);
                 if(mesh != nullptr)
                 {
-                    mesh->Bind(renderContext.commandBuffer, currentPipeline->GetVertexLayout(), renderData.instanceBuffer);
-                    mesh->Draw(renderContext.commandBuffer, renderData.transforms.size());
+                    mesh->Bind(renderContext.commandBuffer, currentPipeline->GetVertexLayout(), drawInfo.instanceBuffer);
+                    mesh->Draw(renderContext.commandBuffer, drawInfo.transforms.size());
                 }
+            }
+            for(SpriteDrawCall &drawInfo : spriteDrawQueue)
+            {
+                GraphicsMaterial *mat = graphicsData->materialRegistry.Get(drawInfo.materialHandle);
+                // Console::debugf("{}", drawInfo.materialHandle.index);
+                if(mat == nullptr) continue;
+                GraphicsPipeline *currentPipeline = graphicsData->pipelineRegistry.Get(mat->shaderHandle);
+                if(currentPipeline == nullptr) continue;
+                currentPipeline->Bind(renderContext.commandBuffer);
+                localDescriptorSets = {mat->GetDescriptorSet()}; // This is terrible. TODO: literally anything else
+
+                DrawFunctions::bindCameraDescriptor(renderContext, graphicsData->cameraDescriptorSets[renderContext.frameIndex], currentPipeline);
+                DrawFunctions::bindGlobalDescriptor(renderContext, graphicsData->globalDescriptorSet, currentPipeline);
+
+                if(!mat->IsEmpty())
+                    renderContext.commandBuffer.bindDescriptorSets(
+                        vk::PipelineBindPoint::eGraphics,
+                        currentPipeline->GetPipelineLayout(),
+                        2,
+                        1,
+                        (vk::DescriptorSet*)localDescriptorSets.data(), 
+                        0,
+                        nullptr
+                    );
+
+                drawInfo.Bind(renderContext.commandBuffer);
+                drawInfo.Draw(renderContext.commandBuffer);
             }
 
             renderer.EndRenderDynamic(
@@ -235,10 +331,12 @@ namespace graphics
         // sceneRenderQueue.clear();
         // outlineRenderQueue.clear();
         drawQueue.clear();
+        spriteDrawQueue.clear();
     }
 
     void Graphics::GraphicsInitImgui()
     {
+        Console::log("Creating ImGui context");
         // std::cout << "Configuring IMGUI" << std::endl;
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
@@ -246,7 +344,7 @@ namespace graphics
         (void)imguiIO;
         // imguiIO.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
         // imguiIO.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
-        // imguiIO.ConfigFlags |= ImGuiConfigFlags_IsSRGB;
+        imguiIO.ConfigFlags |= ImGuiConfigFlags_IsSRGB;
         // Set style (optional)
         // ImGui::StyleColorsDark();
         ImGuiStyle& style = ImGui::GetStyle();

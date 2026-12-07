@@ -2,7 +2,7 @@
     "rdocCaptureSettings": 1,
     "settings": {
         "autoStart": false,
-        "commandLine": "",
+        "commandLine": "-proj=\"C:\\Users\\dante\\Desktop\\Development\\GameEngine\\Test Project\"",
         "environment": [
         ],
         "executable": "C:\\Users\\dante\\Desktop\\Development\\GameEngine\\build\\GameEngine.exe",

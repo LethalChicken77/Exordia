@@ -1,7 +1,7 @@
 #include "transform.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
-namespace core
+namespace exo
 {
 
 void Transform::setPosition(glm::vec3 pos, bool refreshImmediate)
@@ -85,4 +85,4 @@ bool Transform::isDescendent(Transform* other) const
 }
 
 
-} // namespace core
+} // namespace exo

@@ -3,13 +3,14 @@
 #include <vector>
 #include <memory>
 
+#include "assets/model_asset.hpp"
 #include "object.hpp"
 #include "components/transform.hpp"
 #include "components/mesh_components.hpp"
 #include "utils/smart_reference.hpp"
 #include "graphics/api/resources/material.hpp"
 
-namespace core
+namespace exo
 {
     class GameObject_t : public Object
     {
@@ -24,12 +25,12 @@ namespace core
         GameObject_t& operator=(GameObject_t&&) = delete;
 
         id_t get_id() const { return localID; }
-        Mesh mesh{};
+        Ref<ModelAsset> model{};
 
         Transform transform;
         // MeshRenderer meshRenderer;
 
-        graphics::Material* material = nullptr;
+        Ref<graphics::MaterialData> material = nullptr;
     protected:
         GameObject_t(id_t newID) : Object(newID) {}
         id_t localID; // ID local to scene/prefab
@@ -41,4 +42,4 @@ namespace core
         public:
             using SmartRef<GameObject_t>::SmartRef;
     };
-} // namespace core
+} // namespace exo

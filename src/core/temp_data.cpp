@@ -1,6 +1,6 @@
 #include "temp_data.hpp"
 
-namespace core
+namespace exo
 {
 
 

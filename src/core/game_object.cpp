@@ -1,7 +1,7 @@
 #include "game_object.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
-namespace core
+namespace exo
 {
 
 // void Transform::setPosition(glm::vec3 pos)
@@ -9,4 +9,4 @@ namespace core
 //     position = pos;
 // }
 
-} // namespace core
+} // namespace exo

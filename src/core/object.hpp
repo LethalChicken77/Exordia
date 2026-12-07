@@ -5,7 +5,7 @@
 #include "engine_types.hpp"
 #include "ref.hpp"
 
-namespace core
+namespace exo
 {
     class Object
     {

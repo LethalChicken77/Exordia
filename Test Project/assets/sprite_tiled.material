@@ -1,0 +1,7 @@
+shader = "${INTERNAL}/shaders/sprite.shader"
+materialInfo = {
+    color = vec3(1,1,1)
+    alphaClippingThreshold = 0.5
+    doAlphaClipping = true
+}
+mainTex = "assets/environment_wall_stone_hot.png"

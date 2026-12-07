@@ -2,7 +2,7 @@
 #include "core/asset_data.hpp"
 #include "core/game_object.hpp"
 
-namespace core
+namespace exo
 {
 class SceneAsset : AssetData
 {
@@ -25,4 +25,4 @@ class SceneAsset : AssetData
 
         // std::vector<GameObject> gameObjects;
 };
-} // namespace core
+} // namespace exo

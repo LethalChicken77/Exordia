@@ -5,7 +5,7 @@
 #include "graphics/backend/vulkan_include.h"
 
 #include "vulkan_backend.hpp"
-#include "utils/console.hpp"
+#include "console.hpp"
 #include "utils/debug.hpp"
 
 #include "backend_data.hpp"
@@ -38,11 +38,11 @@ static VKAPI_ATTR uint32_t VKAPI_CALL debugCallback(
 }
 
 
-void VulkanBackend::init(const std::string& appName, const std::string& engName)
+void VulkanBackend::init(std::string_view appName, std::string_view engName)
 {
     Console::log("Creating Vulkan Backend", "VulkanBackend");
-    applicationName = &appName;
-    engineName = &engName;
+    applicationName = appName;
+    engineName = engName;
 
     // Initialize GLFW
     if(!glfwInit())
@@ -101,9 +101,9 @@ void VulkanBackend::createInstance()
         throw std::runtime_error("Validation layers requested, but not available!");
     }
 
-    appInfo.pApplicationName = applicationName->c_str();
+    appInfo.pApplicationName = applicationName.data();
     appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
-    appInfo.pEngineName = engineName->c_str();
+    appInfo.pEngineName = engineName.data();
     appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
     appInfo.apiVersion = VK_API_VERSION_1_4;
 
@@ -111,7 +111,9 @@ void VulkanBackend::createInstance()
     createInfo.pApplicationInfo = &appInfo;
 
     std::vector<const char*> extensions = getRequiredExtensions();
-    extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+#if DEBUG
+    extensions.push_back(vk::EXTDebugUtilsExtensionName);
+#endif
     createInfo.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
     createInfo.ppEnabledExtensionNames = extensions.data();
 

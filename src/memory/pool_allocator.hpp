@@ -2,6 +2,7 @@
 #include <utility>
 #include <memory>
 #include <cassert>
+#include <vector>
 
 /// @brief A simple pool allocator.
 /// @tparam T Base type of the pool.
@@ -123,15 +124,6 @@ public:
             node->next = (i + 1 < capacity) ? reinterpret_cast<FreeNode*>(memory + (i + 1) * blockSize) : nullptr;
         }
         freeList = reinterpret_cast<FreeNode*>(memory);
-    }
-
-    /// @brief Retrieve the value stored in a slot regardless of whether it is free.
-    /// @param index Position in the pool
-    /// @return Very unsafe pointer
-    /// @note Abhorrently unsafe, mainly for debug purposes! Track yo pointers!
-    T* Get(size_t index)
-    {
-       return reinterpret_cast<T*>(&memory[index * sizeof(T)]); 
     }
 
 private:

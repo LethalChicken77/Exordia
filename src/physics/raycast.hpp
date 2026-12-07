@@ -16,8 +16,8 @@ namespace physics
     {
         glm::vec3 hitPos{};
         glm::vec3 hitNormal{};
-        core::Object::id_t hitCollider = -1;
-        core::Object::id_t hitObj = -1;
+        exo::Object::id_t hitCollider = -1;
+        exo::Object::id_t hitObj = -1;
     };
     
     struct RaycastResult
