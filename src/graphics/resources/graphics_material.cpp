@@ -96,7 +96,7 @@ void GraphicsMaterial::setName()
     vk::DebugUtilsObjectNameInfoEXT nameInfo{};
     if(!name.empty())
     {
-        nameInfo.objectType = vk::ObjectType::eImage;
+        nameInfo.objectType = vk::ObjectType::eDescriptorSet;
         nameInfo.objectHandle = reinterpret_cast<uint64_t>((VkDescriptorSet)descriptorSet);
         std::string dsetName = name + "_DS";
         nameInfo.pObjectName = dsetName.c_str();
