@@ -15,7 +15,7 @@ build/build.ninja
 build/Makefile
 
 # VSCode files
-.vscode/*
+# .vscode/* # Removed from ignore to get same settings on different device
 
 # Executable
 build/GameEngine.exe
