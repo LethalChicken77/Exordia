@@ -15,12 +15,13 @@
 
 namespace graphics
 {
-    Graphics::Graphics(const std::string& appName, const std::string& engName)
+    Graphics::Graphics(std::string_view appName, std::string_view engName)
     {
         Console::log("Initializing graphics module", "Graphics");
         graphicsData = std::make_unique<GraphicsData>();
         graphicsData->backend.init(appName, engName);
-        graphicsData->window = std::make_unique<Window>(1000, 600, engName + " - " + appName);
+        std::string windowTitle = std::string(engName) + " - " + std::string(appName);
+        graphicsData->window = std::make_unique<Window>(1000, 600, windowTitle);
         graphicsData->renderer = std::make_unique<FrameOrchestrator>(graphicsData->backend.GetDevice(), graphicsData->window.get());
         graphicsData->pipelineRegistry.init();
         graphicsData->textureRegistry.Init();
@@ -151,7 +152,7 @@ namespace graphics
             Console::warn("Invalid material handle passed to Draw", "Graphics");
             return; // TODO: Draw with debug material
         }
-        else if(!graphicsData->meshRegistry.IsValid(meshData->graphicsHandle))
+        else if(!meshData || !graphicsData->meshRegistry.IsValid(meshData->graphicsHandle))
         {
             Console::warn("Invalid mesh handle passed to Draw", "Graphics");
             return; // TODO: Draw with debug mesh
@@ -170,9 +171,9 @@ namespace graphics
             Console::warn("Invalid material handle passed to Draw", "Graphics");
             return; // TODO: Draw with debug material
         }
-        else if(!graphicsData->meshRegistry.IsValid(meshData->graphicsHandle))
+        else if(!meshData || !graphicsData->meshRegistry.IsValid(meshData->graphicsHandle))
         {
-            Console::warn("Invalid mesh handle passed to Draw", "Graphics");
+            Console::warn("Invalid mesh passed to Draw", "Graphics");
             return; // TODO: Draw with debug mesh
         }
         drawQueue.push_back(MeshDrawInfo(

@@ -31,7 +31,8 @@ class VulkanBackend
     #else
         const bool enableValidationLayers = true;
     #endif
-        void init(const std::string& appName, const std::string& engName); // Initialize backend, must be called before use
+        /// @brief Initialize backend, must be called before use
+        void init(std::string_view appName, std::string_view engName);
 
         vk::ApplicationInfo appInfo{};
         
@@ -43,8 +44,8 @@ class VulkanBackend
         bool cleanedUp = false;
 
         // Point to centralized values
-        const std::string* applicationName;
-        const std::string* engineName;
+        std::string_view applicationName;
+        std::string_view engineName;
 
         void createInstance();
         void createDevice();

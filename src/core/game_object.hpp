@@ -3,6 +3,7 @@
 #include <vector>
 #include <memory>
 
+#include "assets/model_asset.hpp"
 #include "object.hpp"
 #include "components/transform.hpp"
 #include "components/mesh_components.hpp"
@@ -24,7 +25,7 @@ namespace exo
         GameObject_t& operator=(GameObject_t&&) = delete;
 
         id_t get_id() const { return localID; }
-        Mesh mesh{};
+        Ref<ModelAsset> model{};
 
         Transform transform;
         // MeshRenderer meshRenderer;

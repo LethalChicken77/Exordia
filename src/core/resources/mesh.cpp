@@ -3,6 +3,7 @@
 
 #include <cassert>
 #include <cstring>
+#include <istream>
 #define TINYOBJLOADER_IMPLEMENTATION
 
 #include <tiny_obj_loader.h>
@@ -68,7 +69,7 @@ float angleBetween(glm::vec3 v1, glm::vec3 v2)
     return glm::acos(glm::clamp(glm::dot(v1, v2) / (glm::length(v1) * glm::length(v2)), -1.0f + 1e-6f, 1.0f - 1e-6f));
 }
 
-Mesh::Mesh(std::vector<Vertex> &vertices, const std::string& objectName)
+Mesh::Mesh(std::vector<Vertex> &vertices, std::string_view objectName)
 {
     meshData = std::make_shared<MeshData>();
     meshData->name = objectName;
@@ -76,7 +77,7 @@ Mesh::Mesh(std::vector<Vertex> &vertices, const std::string& objectName)
     // graphicsModule->setGraphicsMesh(*this);
 }
 
-Mesh::Mesh(std::vector<Vertex> &vertices, std::vector<uint32_t> &indices, const std::string& objectName)
+Mesh::Mesh(std::vector<Vertex> &vertices, std::vector<uint32_t> &indices, std::string_view objectName)
 {
     meshData = std::make_shared<MeshData>();
     meshData->name = objectName;
@@ -84,7 +85,7 @@ Mesh::Mesh(std::vector<Vertex> &vertices, std::vector<uint32_t> &indices, const 
     // graphicsModule->setGraphicsMesh(*this);
 }
 
-Mesh::Mesh(std::vector<Vertex> &vertices, std::vector<Triangle> &triangles, const std::string& objectName)
+Mesh::Mesh(std::vector<Vertex> &vertices, std::vector<Triangle> &triangles, std::string_view objectName)
 {
     meshData = std::make_shared<MeshData>();
     meshData->name = objectName;
@@ -422,18 +423,7 @@ Mesh Mesh::createSkybox(float size, const std::string& objectName)
     return mesh;
 }
 
-Mesh Mesh::loadObj(const std::string& filename, const std::string& objectName, MeshImportOptions importOptions)
-{
-    tinyobj::attrib_t attrib;
-    std::vector<tinyobj::shape_t> shapes;
-    std::vector<tinyobj::material_t> materials;
-    std::string warn, err;
-
-    if (!tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, filename.c_str()))
-    {
-        throw std::runtime_error(warn + err);
-    }
-
+Mesh Mesh::LoadObjShape(const tinyobj::shape_t& shape, const tinyobj::attrib_t& attrib, std::string_view objectName) {
     std::vector<Vertex> vertices{};
     std::vector<Triangle> triangles{};
 
@@ -460,78 +450,76 @@ Mesh Mesh::loadObj(const std::string& filename, const std::string& objectName, M
     // Map from VertexKey to index in vertices vector
     std::unordered_map<VertexKey, uint32_t, VertexKeyHash> vertexMap;
 
-    // Process each shape
-    for (const auto& shape : shapes) {
-        // Iterate over indices in steps of 3 (triangles)
-        for (size_t i = 0; i < shape.mesh.indices.size(); i += 3) {
-            std::array<uint32_t, 3> triIndices;
+    // Iterate over indices in steps of 3 (triangles)
+    for (size_t i = 0; i < shape.mesh.indices.size(); i += 3) {
+        std::array<uint32_t, 3> triIndices;
 
-            // Process each vertex of the triangle
-            for (int k = 0; k < 3; k++) {
-                tinyobj::index_t idx = shape.mesh.indices[i + k];
-                VertexKey key{idx.vertex_index, idx.normal_index, idx.texcoord_index};
+        // Process each vertex of the triangle
+        for (int k = 0; k < 3; k++) {
+            tinyobj::index_t idx = shape.mesh.indices[i + k];
+            VertexKey key{idx.vertex_index, idx.normal_index, idx.texcoord_index};
 
-                // Check if this vertex combination exists
-                auto it = vertexMap.find(key);
-                if (it != vertexMap.end()) {
-                    triIndices[k] = it->second;
-                } else {
-                    // Create a new Vertex
-                    Vertex v;
-                    int posIdx = idx.vertex_index;
-                    v.position = {
-                        attrib.vertices[3 * posIdx],
-                        attrib.vertices[3 * posIdx + 1],
-                        attrib.vertices[3 * posIdx + 2]
+            // Check if this vertex combination exists
+            auto it = vertexMap.find(key);
+            if (it != vertexMap.end()) {
+                triIndices[k] = it->second;
+            } else {
+                // Create a new Vertex
+                Vertex v;
+                int posIdx = idx.vertex_index;
+                v.position = {
+                    attrib.vertices[3 * posIdx],
+                    attrib.vertices[3 * posIdx + 1],
+                    attrib.vertices[3 * posIdx + 2]
+                };
+
+                int normIdx = idx.normal_index;
+                if (normIdx >= 0) {
+                    v.normal = {
+                        attrib.normals[3 * normIdx],
+                        attrib.normals[3 * normIdx + 1],
+                        attrib.normals[3 * normIdx + 2]
                     };
-
-                    int normIdx = idx.normal_index;
-                    if (normIdx >= 0) {
-                        v.normal = {
-                            attrib.normals[3 * normIdx],
-                            attrib.normals[3 * normIdx + 1],
-                            attrib.normals[3 * normIdx + 2]
-                        };
-                    }
-
-                    int texIdx = idx.texcoord_index;
-                    if (texIdx >= 0) {
-                        v.texCoord = {
-                            attrib.texcoords[2 * texIdx],
-                            attrib.texcoords[2 * texIdx + 1]
-                        };
-                    }
-
-                    if (3 * posIdx + 2 < attrib.colors.size()) {
-                        v.color = Color{
-                            attrib.colors[3 * posIdx],
-                            attrib.colors[3 * posIdx + 1],
-                            attrib.colors[3 * posIdx + 2],
-                            1.0f
-                        };
-                    }
-
-                    // Add to vertices and update map
-                    v.position *= importOptions.importScale;
-                    vertices.push_back(v);
-                    uint32_t newIndex = static_cast<uint32_t>(vertices.size() - 1);
-                    vertexMap[key] = newIndex;
-                    triIndices[k] = newIndex;
                 }
-            }
 
-            // Add the triangle
-            triangles.push_back({triIndices[0], triIndices[1], triIndices[2]});
+                int texIdx = idx.texcoord_index;
+                if (texIdx >= 0) {
+                    v.texCoord = {
+                        attrib.texcoords[2 * texIdx],
+                        attrib.texcoords[2 * texIdx + 1]
+                    };
+                }
+
+                if (3 * posIdx + 2 < attrib.colors.size()) {
+                    v.color = Color{
+                        attrib.colors[3 * posIdx],
+                        attrib.colors[3 * posIdx + 1],
+                        attrib.colors[3 * posIdx + 2],
+                        1.0f
+                    };
+                }
+
+                // Add to vertices and update map
+                // v.position *= importOptions.importScale;
+                vertices.push_back(v);
+                uint32_t newIndex = static_cast<uint32_t>(vertices.size() - 1);
+                vertexMap[key] = newIndex;
+                triIndices[k] = newIndex;
+            }
         }
+
+        // Add the triangle
+        triangles.push_back({triIndices[0], triIndices[1], triIndices[2]});
     }
 
-    #ifdef DEBUG
-    Console::debug(std::format("Loaded {} vertices and {} triangles from OBJ file {}", vertices.size(), triangles.size(), filename), "Mesh");
-    #endif
-
-    Mesh mesh(vertices, triangles, objectName);
+    Mesh mesh{vertices, triangles, objectName};
     mesh.generateTangents(); // Not included in OBJ, so we must generate them
     mesh->UpdateOnGPU();
+
+    #ifdef DEBUG
+    Console::debug(std::format("Loaded {} vertices and {}", vertices.size(), triangles.size()), "Mesh");
+    #endif
+    
     return mesh;
 }
 

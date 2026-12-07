@@ -27,7 +27,7 @@ struct RenderResult
 };
 
 /// @brief An abstract render step
-class RenderNode
+class IRenderNode
 {
 public:
     virtual void Execute(const FrameContext& context, Image* pResult, Image* pDepthResult) = 0;
@@ -41,7 +41,7 @@ private:
 };
 
 /// @brief Takes buffers and images as input, returns an image as output
-class RenderPass : public RenderNode
+class RenderPass : public IRenderNode
 {
 public:
     void Execute(const FrameContext& context, Image* pResult, Image* pDepthResult) override;
@@ -52,7 +52,7 @@ private:
 
 /// @brief A set of render passes and their data
 /// @note Only owns internal images and buffers. Inputs and outputs must be passed.
-class RenderStage : public RenderNode
+class RenderStage : public IRenderNode
 {
 public:
     RenderStage(uint32_t maxResources = 32);

@@ -16,15 +16,15 @@
 
 namespace graphics
 {
-Window::Window(uint32_t _width, uint32_t _height, const std::string& title)
+Window::Window(uint32_t _width, uint32_t _height, std::string_view title)
     : Window(graphicsData->GetBackend().GetInstance(), _width, _height, title)
 {}
-Window::Window(vk::Instance& instance, uint32_t _width, uint32_t _height, const std::string& title)
+Window::Window(vk::Instance& instance, uint32_t _width, uint32_t _height, std::string_view title)
     : m_instance(instance),
     m_width(_width), m_height(_height),
     name(title)
 {
-    Console::log("Initializing window: " + title, "Window");
+    Console::logf("Initializing window: {}", title, "Window");
 
     // Set GLFW to not create an OpenGL context
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);

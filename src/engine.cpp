@@ -48,7 +48,7 @@ namespace exo
 
 Engine::Engine()
 {
-    graphicsModule = std::make_unique<Graphics>(APPLICATION_NAME, ENGINE_NAME);
+    graphicsModule = std::make_unique<Graphics>(Application::ProjectName, Application::EngineName);
 
     if(!graphicsModule->IsOpen())
     {

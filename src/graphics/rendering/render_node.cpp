@@ -4,12 +4,12 @@ namespace graphics
 {
 
 
-void RenderNode::AddImage(Image* pImage, uint32_t set, uint32_t binding) noexcept
+void IRenderNode::AddImage(Image* pImage, uint32_t set, uint32_t binding) noexcept
 {
     inputImages.push_back({set, binding, pImage});
 }
 
-void RenderNode::AddBuffer(Buffer* pBuffer, uint32_t set, uint32_t binding) noexcept
+void IRenderNode::AddBuffer(Buffer* pBuffer, uint32_t set, uint32_t binding) noexcept
 {
     inputBuffers.push_back({set, binding, pBuffer});
 }

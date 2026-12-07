@@ -24,7 +24,11 @@ enum class FileType
     // Image formats
     Jpeg = 100,
     Png = 101,
-    Exr = 102
+    Exr = 102,
+
+    // Model formats
+    Obj = 200,
+    Fbx = 201,
 
     // Audio formats
 

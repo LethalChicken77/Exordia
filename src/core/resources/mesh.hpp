@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tiny_obj_loader.h"
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
@@ -15,15 +16,14 @@
 #include "graphics/api/mesh_config.hpp"
 #include "primitives/color.hpp"
 
+namespace tinyobj
+{
+    struct shape_t;
+}
+
 namespace exo
 {
-    
-    struct MeshImportOptions
-    {
-        glm::vec3 importScale = glm::vec3(1);
-    };
-
-    class MeshData : IRefCounted
+    class MeshData
     {
     public:
         static constexpr const std::string_view assetTypeName = "Mesh";
@@ -101,9 +101,6 @@ namespace exo
         void SetMesh(const std::vector<Vertex>& _vertices, const std::vector<uint32_t>& _indices);
         void SetMesh(const std::vector<Vertex>& _vertices, const std::vector<Triangle>& _indices);
         void UpdateOnGPU();
-
-    private:
-        void loadModelFromObj(const std::string& filename); // TODO: Asset importer
     };
 
     class Mesh
@@ -111,11 +108,12 @@ namespace exo
         public:
             using Vertex = MeshData::Vertex;
             using Triangle = MeshData::Triangle;
+            Ref<MeshData> meshData{};
 
             Mesh() = default;
-            Mesh(std::vector<Vertex> &vertices, const std::string& objectName = "New Mesh");
-            Mesh(std::vector<Vertex> &vertices, std::vector<uint32_t> &indices, const std::string& objectName = "New Mesh");
-            Mesh(std::vector<Vertex> &vertices, std::vector<Triangle> &triangles, const std::string& objectName = "New Mesh");
+            Mesh(std::vector<Vertex> &vertices, std::string_view objectName = "New Mesh");
+            Mesh(std::vector<Vertex> &vertices, std::vector<uint32_t> &indices, std::string_view objectName = "New Mesh");
+            Mesh(std::vector<Vertex> &vertices, std::vector<Triangle> &triangles, std::string_view objectName = "New Mesh");
 
             void generateNormals();
             void generateTangents();
@@ -133,15 +131,13 @@ namespace exo
             static Mesh createSierpinskiPyramid(float edgeLength, int depth, const std::string& objectName = "Sierpinski Pyramid Mesh");
             static Mesh createGrid(int width, int length, glm::vec2 dimensions, const std::string& objectName = "Grid Mesh");
             static Mesh createSkybox(float size, const std::string& objectName = "Skybox Mesh");
-            static Mesh loadObj(const std::string& filename, const std::string& objectName = "Obj Mesh", MeshImportOptions importOptions = {}); // TODO: replace with loadFromFile
+            static Mesh LoadObjShape(const tinyobj::shape_t& shape, const tinyobj::attrib_t& attrib, std::string_view objectName = "Cube Mesh");
             
+
             explicit operator bool() const noexcept { return meshData != nullptr; }
             MeshData& operator*() const noexcept { return *meshData; }
             MeshData* operator->() const noexcept { return meshData.get(); }
             bool operator==(const Mesh& other) const { return meshData == other.meshData; }
             bool operator!=(const Mesh& other) const { return meshData != other.meshData; }
-        private:
-            Ref<MeshData> meshData{};
-            void loadModelFromObj(const std::string& filename);
     };
 }

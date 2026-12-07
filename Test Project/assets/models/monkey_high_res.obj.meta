@@ -1,0 +1,3 @@
+generateNormals = false
+flipFaces = false
+scale = vec3(1,1,1)

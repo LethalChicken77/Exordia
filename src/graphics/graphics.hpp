@@ -14,7 +14,7 @@ namespace graphics
 class Graphics
 {
     public:
-        Graphics(const std::string& appName, const std::string& engName);
+        Graphics(std::string_view appName, std::string_view engName);
         ~Graphics();
 
         Graphics(const Graphics&) = delete;

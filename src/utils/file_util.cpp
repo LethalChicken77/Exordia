@@ -207,6 +207,7 @@ constexpr std::array MagicEntries
 
 constexpr std::array ExtensionEntries
 {
+    // Text
     ExtensionEntry { ".txt", FileType::Txt },
     ExtensionEntry { ".slang", FileType::Slang },
     ExtensionEntry { ".tui", FileType::Tui },
@@ -214,11 +215,16 @@ constexpr std::array ExtensionEntries
     ExtensionEntry { ".yml", FileType::Yaml },
     ExtensionEntry { ".toml", FileType::Toml },
     ExtensionEntry { ".json", FileType::Json },
+    // Binary
     ExtensionEntry { ".spv", FileType::Spirv },
+    // Images
     ExtensionEntry { ".jpeg", FileType::Jpeg },
     ExtensionEntry { ".jpg", FileType::Jpeg },
     ExtensionEntry { ".png", FileType::Png },
-    ExtensionEntry { ".exr", FileType::Exr }
+    ExtensionEntry { ".exr", FileType::Exr },
+    // Models
+    ExtensionEntry { ".obj", FileType::Obj },
+    ExtensionEntry { ".fbx", FileType::Fbx }
 };
 
 constexpr char ToLower(char c)

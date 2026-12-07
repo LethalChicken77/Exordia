@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <string_view>
 #include "graphics/backend/vulkan_include.h"
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
@@ -20,8 +21,8 @@ class Window
 public:
     bool open;
 
-    Window(uint32_t width, uint32_t height, const std::string& title);
-    Window(vk::Instance& instance, uint32_t width, uint32_t height, const std::string& title);
+    Window(uint32_t width, uint32_t height, std::string_view title);
+    Window(vk::Instance& instance, uint32_t width, uint32_t height, std::string_view title);
     ~Window();
 
     Window(const Window&) = delete;
